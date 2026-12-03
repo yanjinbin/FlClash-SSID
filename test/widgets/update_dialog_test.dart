@@ -332,7 +332,9 @@ void main() {
       await tester.pump();
 
       expect(container.read(updateDownloadStateProvider), isNull);
-      expect(launched, [Uri.parse('https://github.com/$repository/releases')]);
+      expect(launched, [
+        Uri.parse('https://github.com/$repository/releases/tag/v0.8.96'),
+      ]);
       expect(
         printed,
         contains(

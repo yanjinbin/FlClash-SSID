@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'306e11c0d09248fda268c9307cec8871f9fce184';
+String _$commonActionHash() => r'a0247cd27555f060c75d35a319b6d5002291301b';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'dbab52c146107493b2fe5be21ab7728a56491b23';
+String _$setupActionHash() => r'beab89cdf10dd4c81102dfd85481274976cc999b';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -193,7 +193,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'402f35753a76e704696838d1f907556c2fec6c1f';
+String _$coreActionHash() => r'758feb45ab8a94aa25cc667afd1285b4c18aa729';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -244,7 +244,7 @@ final class SystemActionProvider extends $NotifierProvider<SystemAction, void> {
   }
 }
 
-String _$systemActionHash() => r'c014f984df81d94064e81b65fe7b19e3d58339da';
+String _$systemActionHash() => r'3521afc4913fc1b415f6db425f65e0f991c339f4';
 
 abstract class _$SystemAction extends $Notifier<void> {
   void build();
