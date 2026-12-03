@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Fork release tag (leave empty to build artifacts only)'
+        description: 'Fork release tag; empty builds artifacts only (a push to main releases automatically)'
         type: string
         default: ''
       include_macos_arm64:
@@ -750,8 +750,9 @@ jobs:
           dart tool/publish.dart prune "$TAG" --releases releases.json
 
   fork-release:
-    if: github.repository != 'chen08209/FlClash' && github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
-    needs: [fork-build, dart, plugins, go, android, rust, windows-helper-test]
+    # A push to main releases what it built; a dispatch still needs a tag.
+    if: github.repository != 'chen08209/FlClash' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))
+    needs: [version, fork-build, dart, plugins, go, android, rust, windows-helper-test]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -780,11 +781,23 @@ jobs:
       - name: Merge the build manifests
         run: dart tool/package.dart merge artifacts/* --out dist
 
+      - name: Resolve the release tag
+        id: release
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="$INPUT_TAG"
+          if [[ -z "$tag" ]]; then
+            tag="ssid-${VERSION%%+*}-${VERSION##*+}"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Publish fork release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
           SOURCE_SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
