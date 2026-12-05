@@ -1381,6 +1381,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hideTimeoutProxies => 'Masquer les proxys expirés';
 
   @override
+  String get showFinalOutbound => 'Afficher le nœud de sortie final';
+
+  @override
   String get stackMode => 'Mode de pile';
 
   @override

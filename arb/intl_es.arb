@@ -423,6 +423,7 @@
   "iconStyleHidden": "Oculto",
   "filter": "Filtro",
   "hideTimeoutProxies": "Ocultar proxies sin respuesta",
+  "showFinalOutbound": "Mostrar nodo de salida final",
   "stackMode": "Modo de pila",
   "network": "Red",
   "bypassDomain": "Dominios excluidos",

@@ -423,6 +423,7 @@
   "iconStyleHidden": "Скрыто",
   "filter": "Фильтр",
   "hideTimeoutProxies": "Скрывать прокси с таймаутом",
+  "showFinalOutbound": "Показать конечный исходящий узел",
   "stackMode": "Режим стека",
   "network": "Сеть",
   "bypassDomain": "Исключённые домены",

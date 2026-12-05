@@ -717,6 +717,44 @@ void main() {
     expect(container.read(delayProvider(proxyName: 'Selector')), 42);
   });
 
+  test('the final outbound display follows nested picks when asked', () {
+    final profile = Profile.normal().copyWith(
+      selectedMap: {'Outer': 'Inner', 'Inner': 'Leaf'},
+    );
+    const groups = [
+      Group(
+        name: 'Outer',
+        type: GroupType.Selector,
+        all: [
+          Proxy(name: 'Inner', type: 'Selector'),
+          Proxy(name: 'Other', type: 'Direct'),
+        ],
+      ),
+      Group(
+        name: 'Inner',
+        type: GroupType.Selector,
+        all: [Proxy(name: 'Leaf', type: 'Direct')],
+      ),
+    ];
+    _profiles(container).replace([profile]);
+    container.read(currentProfileIdProvider.notifier).update((_) => profile.id);
+    container.read(groupsProvider.notifier).update((_) => groups);
+    container
+        .read(proxiesStyleSettingProvider.notifier)
+        .update((state) => state.copyWith(showFinalOutbound: false));
+
+    expect(container.read(selectedProxyDisplayNameProvider('Outer')), 'Inner');
+
+    container
+        .read(proxiesStyleSettingProvider.notifier)
+        .update((state) => state.copyWith(showFinalOutbound: true));
+
+    expect(
+      container.read(selectedProxyDisplayNameProvider('Outer')),
+      'Inner → Leaf',
+    );
+  });
+
   test('tray delays follow the listed groups and their test URLs', () {
     const probeUrl = 'https://probe.example/204';
     container

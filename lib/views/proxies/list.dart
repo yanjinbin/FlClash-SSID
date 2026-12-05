@@ -768,7 +768,7 @@ class _SelectedProxyName extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final proxyName = ref
-        .watch(selectedProxyNameProvider(groupName))
+        .watch(selectedProxyDisplayNameProvider(groupName))
         .takeFirstValid([]);
     if (proxyName.isEmpty) {
       return const SizedBox.shrink();

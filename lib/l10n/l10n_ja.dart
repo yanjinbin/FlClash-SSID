@@ -1330,6 +1330,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hideTimeoutProxies => 'タイムアウトしたプロキシを隠す';
 
   @override
+  String get showFinalOutbound => '最終出口ノードを表示';
+
+  @override
   String get stackMode => 'スタックモード';
 
   @override

@@ -423,6 +423,7 @@
   "iconStyleHidden": "隐藏",
   "filter": "筛选",
   "hideTimeoutProxies": "隐藏超时代理",
+  "showFinalOutbound": "显示最终出口节点",
   "stackMode": "栈模式",
   "network": "网络",
   "bypassDomain": "排除域名",

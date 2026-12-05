@@ -1329,6 +1329,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hideTimeoutProxies => '시간 초과된 프록시 숨기기';
 
   @override
+  String get showFinalOutbound => '최종 출구 노드 표시';
+
+  @override
   String get stackMode => '스택 모드';
 
   @override

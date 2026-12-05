@@ -2949,6 +2949,99 @@ final class SelectedProxyNameFamily extends $Family
   String toString() => r'selectedProxyNameProvider';
 }
 
+/// What a group's row shows for its pick: the pick itself, unless the setting
+/// asks for the node a nested group finally exits through.
+
+@ProviderFor(selectedProxyDisplayName)
+final selectedProxyDisplayNameProvider = SelectedProxyDisplayNameFamily._();
+
+/// What a group's row shows for its pick: the pick itself, unless the setting
+/// asks for the node a nested group finally exits through.
+
+final class SelectedProxyDisplayNameProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  /// What a group's row shows for its pick: the pick itself, unless the setting
+  /// asks for the node a nested group finally exits through.
+  SelectedProxyDisplayNameProvider._({
+    required SelectedProxyDisplayNameFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'selectedProxyDisplayNameProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$selectedProxyDisplayNameHash();
+
+  @override
+  String toString() {
+    return r'selectedProxyDisplayNameProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    final argument = this.argument as String;
+    return selectedProxyDisplayName(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SelectedProxyDisplayNameProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$selectedProxyDisplayNameHash() =>
+    r'9a325a41ec5d1bd4434c6799ffbcecc56f3efc49';
+
+/// What a group's row shows for its pick: the pick itself, unless the setting
+/// asks for the node a nested group finally exits through.
+
+final class SelectedProxyDisplayNameFamily extends $Family
+    with $FunctionalFamilyOverride<String?, String> {
+  SelectedProxyDisplayNameFamily._()
+    : super(
+        retry: null,
+        name: r'selectedProxyDisplayNameProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What a group's row shows for its pick: the pick itself, unless the setting
+  /// asks for the node a nested group finally exits through.
+
+  SelectedProxyDisplayNameProvider call(String groupName) =>
+      SelectedProxyDisplayNameProvider._(argument: groupName, from: this);
+
+  @override
+  String toString() => r'selectedProxyDisplayNameProvider';
+}
+
 @ProviderFor(needUpdateGroups)
 final needUpdateGroupsProvider = NeedUpdateGroupsProvider._();
 

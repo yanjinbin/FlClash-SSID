@@ -472,6 +472,7 @@
   "iconStyleHidden": "Hidden",
   "filter": "Filter",
   "hideTimeoutProxies": "Hide timed-out proxies",
+  "showFinalOutbound": "Show final outbound node",
   "stackMode": "Stack mode",
   "network": "Network",
   "bypassDomain": "Bypass domains",

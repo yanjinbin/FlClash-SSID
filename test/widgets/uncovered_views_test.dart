@@ -242,6 +242,43 @@ void main() {
     expect(find.byType(PopupMenu), findsNothing);
   });
 
+  testWidgets('the proxies menu turns the final outbound node off', (
+    tester,
+  ) async {
+    final container = _containerFor(tester);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ProxiesView()),
+      ),
+    );
+    await tester.pump();
+    final l10n = currentAppLocalizations;
+
+    await openProxiesMenu(tester);
+    expect(
+      inMenu(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(l10n.showFinalOutbound),
+            matching: find.byType(Row),
+          ),
+          matching: find.byGlyph(AppGlyphs.check),
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(inMenu(find.text(l10n.showFinalOutbound)));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(proxiesStyleSettingProvider).showFinalOutbound,
+      isFalse,
+    );
+    expect(find.byType(PopupMenu), findsNothing);
+  });
+
   testWidgets('about view renders version and link sections', (tester) async {
     final container = _containerFor(tester);
 

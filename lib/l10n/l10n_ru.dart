@@ -1367,6 +1367,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hideTimeoutProxies => 'Скрывать прокси с таймаутом';
 
   @override
+  String get showFinalOutbound => 'Показать конечный исходящий узел';
+
+  @override
   String get stackMode => 'Режим стека';
 
   @override

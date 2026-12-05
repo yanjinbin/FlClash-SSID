@@ -89,6 +89,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a group header shows the final outbound when asked', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(500, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final groups = [
+      const Group(
+        name: 'Outer',
+        type: GroupType.Selector,
+        hidden: false,
+        now: 'Inner',
+        all: [
+          Proxy(name: 'Inner', type: 'Selector'),
+          Proxy(name: 'Other', type: 'Direct'),
+        ],
+      ),
+      const Group(
+        name: 'Inner',
+        type: GroupType.Selector,
+        hidden: false,
+        now: 'Leaf',
+        all: [Proxy(name: 'Leaf', type: 'Direct')],
+      ),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        groupsProvider.overrideWithValue(groups),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => const Size(500, 1000));
+    container
+        .read(proxiesStyleSettingProvider.notifier)
+        .update(
+          (state) =>
+              state.copyWith(type: ProxiesType.list, showFinalOutbound: true),
+        );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ProxiesView()),
+      ),
+    );
+    await tester.pump();
+
+    final outerHeader = find.ancestor(
+      of: find.text('Outer'),
+      matching: find.byType(ListHeader),
+    );
+    expect(
+      find.descendant(of: outerHeader, matching: find.text('Inner → Leaf')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('builds only the headers near the view and pins a far one '
       'once its rows reach the bar', (tester) async {
     tester.view.physicalSize = const Size(500, 1000);

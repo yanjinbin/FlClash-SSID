@@ -423,6 +423,7 @@
   "iconStyleHidden": "Masquées",
   "filter": "Filtrer",
   "hideTimeoutProxies": "Masquer les proxys expirés",
+  "showFinalOutbound": "Afficher le nœud de sortie final",
   "stackMode": "Mode de pile",
   "network": "Réseau",
   "bypassDomain": "Domaines contournés",

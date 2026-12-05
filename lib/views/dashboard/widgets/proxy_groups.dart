@@ -101,7 +101,7 @@ class _SelectedName extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(selectedProxyNameProvider(group.name)) ?? '';
+    final name = ref.watch(selectedProxyDisplayNameProvider(group.name)) ?? '';
     return EmojiText(
       name.isEmpty ? '—' : name,
       maxLines: 1,

@@ -919,7 +919,8 @@ void main() {
     test('default values', () {
       const props = ProxiesStyleProps();
       expect(props.type, ProxiesType.list);
-      expect(props.sortType, ProxiesSortType.none);
+      expect(props.sortType, ProxiesSortType.delay);
+      expect(props.showFinalOutbound, isTrue);
       expect(props.layout, ProxiesLayout.standard);
     });
 
@@ -999,6 +1000,14 @@ void main() {
         ProxiesStyleProps.fromJson,
       );
       expect(restored.hideTimeoutProxies, true);
+    });
+
+    test('round-trip keeps the final outbound display', () {
+      final restored = roundTrip(
+        () => const ProxiesStyleProps(showFinalOutbound: false).toJson(),
+        ProxiesStyleProps.fromJson,
+      );
+      expect(restored.showFinalOutbound, false);
     });
   });
 

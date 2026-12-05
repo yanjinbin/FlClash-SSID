@@ -260,6 +260,27 @@ String? selectedProxyName(Ref ref, String groupName) {
   return group?.getCurrentSelectedName(proxyName ?? '');
 }
 
+/// The group row's label, with the node its pick finally exits through.
+@riverpod
+String? selectedProxyDisplayName(Ref ref, String groupName) {
+  final selectedName = ref.watch(selectedProxyNameProvider(groupName)) ?? '';
+  if (selectedName.isEmpty ||
+      !ref.watch(
+        proxiesStyleSettingProvider.select((state) => state.showFinalOutbound),
+      )) {
+    return selectedName;
+  }
+  final finalName = ref.watch(
+    realSelectedProxyStateProvider(
+      selectedName,
+    ).select((state) => state.proxyName),
+  );
+  if (finalName.isEmpty || finalName == selectedName) {
+    return selectedName;
+  }
+  return '$selectedName → $finalName';
+}
+
 @riverpod
 ({bool isProxies, int sortNum, ProxiesSortType sortType}) needUpdateGroups(
   Ref ref,

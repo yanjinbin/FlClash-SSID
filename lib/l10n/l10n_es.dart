@@ -1381,6 +1381,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hideTimeoutProxies => 'Ocultar proxies sin respuesta';
 
   @override
+  String get showFinalOutbound => 'Mostrar nodo de salida final';
+
+  @override
   String get stackMode => 'Modo de pila';
 
   @override

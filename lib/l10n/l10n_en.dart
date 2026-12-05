@@ -1366,6 +1366,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideTimeoutProxies => 'Hide timed-out proxies';
 
   @override
+  String get showFinalOutbound => 'Show final outbound node';
+
+  @override
   String get stackMode => 'Stack mode';
 
   @override

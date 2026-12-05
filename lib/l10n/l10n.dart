@@ -2652,6 +2652,12 @@ abstract class AppLocalizations {
   /// **'Hide timed-out proxies'**
   String get hideTimeoutProxies;
 
+  /// No description provided for @showFinalOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Show final outbound node'**
+  String get showFinalOutbound;
+
   /// No description provided for @stackMode.
   ///
   /// In en, this message translates to:

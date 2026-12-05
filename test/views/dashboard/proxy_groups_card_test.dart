@@ -235,6 +235,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a nested pick shows the node it finally exits through when '
+      'asked', (tester) async {
+    container
+        .read(proxiesStyleSettingProvider.notifier)
+        .update((state) => state.copyWith(showFinalOutbound: false));
+    container.read(groupsProvider.notifier).value = [
+      _group('Outer', ['Inner', 'Other'], now: 'Inner'),
+      _group('Inner', ['HK-01'], now: 'HK-01'),
+    ];
+    await pumpCard(tester);
+
+    final outerTile = find.ancestor(
+      of: name('Outer'),
+      matching: find.byType(DashboardBlock),
+    );
+    expect(
+      find.descendant(of: outerTile, matching: name('Inner')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: outerTile, matching: name('Inner → HK-01')),
+      findsNothing,
+    );
+
+    container
+        .read(proxiesStyleSettingProvider.notifier)
+        .update((state) => state.copyWith(showFinalOutbound: true));
+    await tester.pump();
+
+    expect(
+      find.descendant(of: outerTile, matching: name('Inner → HK-01')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a timed out selection is counted in the header, not on its '
       'tile', (tester) async {
     container.read(groupsProvider.notifier).value = [

@@ -1320,6 +1320,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hideTimeoutProxies => '隐藏超时代理';
 
   @override
+  String get showFinalOutbound => '显示最终出口节点';
+
+  @override
   String get stackMode => '栈模式';
 
   @override

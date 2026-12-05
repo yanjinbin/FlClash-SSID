@@ -423,6 +423,7 @@
   "iconStyleHidden": "非表示",
   "filter": "フィルター",
   "hideTimeoutProxies": "タイムアウトしたプロキシを隠す",
+  "showFinalOutbound": "最終出口ノードを表示",
   "stackMode": "スタックモード",
   "network": "ネットワーク",
   "bypassDomain": "除外ドメイン",
