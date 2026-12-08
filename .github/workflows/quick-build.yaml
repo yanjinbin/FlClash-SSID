@@ -1,0 +1,29 @@
+name: quick-build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a release tagged with the version in pubspec.yaml'
+        type: boolean
+        default: true
+      include_macos_arm64:
+        description: 'Build macOS ARM64 as well'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  quick:
+    name: Quick
+    uses: ./.github/workflows/build.yaml
+    with:
+      quick: true
+      release: ${{ github.event_name == 'push' || inputs.release }}
+      include_macos_arm64: ${{ github.event_name == 'push' || inputs.include_macos_arm64 }}
+    secrets: inherit
