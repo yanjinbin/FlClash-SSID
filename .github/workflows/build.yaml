@@ -4,12 +4,13 @@ on:
   push:
     branches:
       - '**'
+      - '!main'
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Fork release tag; empty builds artifacts only (a push to main releases automatically)'
+        description: 'Fork release tag; empty builds artifacts only (a push to main releases through quick-build)'
         type: string
         default: ''
       include_macos_arm64:
@@ -17,11 +18,24 @@ on:
         type: boolean
         default: true
       include_linux:
-        description: 'Build Linux as well; fork releases default to Android arm64, macOS arm64 and Windows'
+        description: 'Build Linux as well; fork releases default to Android, macOS and Windows'
         type: boolean
         default: false
-      all_platforms:
-        description: 'Build every platform and Android ABI in the fork, Linux and Intel macOS included'
+  workflow_call:
+    inputs:
+      quick:
+        type: boolean
+        default: false
+      release:
+        type: boolean
+        default: false
+      release_tag:
+        type: string
+        default: ''
+      include_macos_arm64:
+        type: boolean
+        default: true
+      include_linux:
         type: boolean
         default: false
 
@@ -131,7 +145,7 @@ jobs:
 
   desktop:
     name: Desktop ${{ matrix.platform }}
-    if: (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) && !(github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    if: (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) && !(github.event_name == 'workflow_dispatch' && inputs.release_tag != '') && !inputs.quick
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -413,7 +427,7 @@ jobs:
         env:
           INCLUDE_MACOS_ARM64: ${{ github.event_name != 'workflow_dispatch' || inputs.include_macos_arm64 }}
           INCLUDE_LINUX: ${{ inputs.include_linux }}
-          ALL_PLATFORMS: ${{ inputs.all_platforms }}
+          QUICK: ${{ inputs.quick }}
           IS_FORK: ${{ github.repository != 'chen08209/FlClash' }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
@@ -436,13 +450,13 @@ jobs:
           ]
           if os.environ['INCLUDE_MACOS_ARM64'] != 'true':
               builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'arm64')]
-          if os.environ['IS_FORK'] == 'true' and os.environ['ALL_PLATFORMS'] != 'true':
+          if os.environ['IS_FORK'] == 'true' and os.environ['INCLUDE_LINUX'] != 'true':
+              builds = [b for b in builds if b['platform'] != 'linux']
+          if os.environ['QUICK'] == 'true':
               builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'amd64')]
               for build in builds:
                   if build['platform'] == 'android':
                       build['arch'] = 'arm64'
-              if os.environ['INCLUDE_LINUX'] != 'true':
-                  builds = [b for b in builds if b['platform'] != 'linux']
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('matrix=' + json.dumps({'include': builds}) + '\n')
           PYTHON
@@ -764,7 +778,7 @@ jobs:
 
   fork-release:
     # A push to main releases what it built; a dispatch still needs a tag.
-    if: github.repository != 'chen08209/FlClash' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))
+    if: github.repository != 'chen08209/FlClash' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || (inputs.quick && inputs.release))
     needs: [version, fork-build, dart, plugins, go, android, rust, windows-helper-test]
     permissions:
       contents: write
@@ -811,6 +825,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          QUICK: ${{ inputs.quick }}
           SOURCE_SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -831,6 +846,8 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             tag_sha=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
             test "$tag_sha" = "$SOURCE_SHA" || { echo 'Release tag points to a different commit.' >&2; exit 1; }
+            # Its checksums would replace those of a full release with fewer files.
+            test "$QUICK" != 'true' || { echo 'This build number is already released.' >&2; exit 1; }
             gh release upload "$RELEASE_TAG" ./dist/* --clobber
             gh release edit "$RELEASE_TAG" --notes-file release.md
           else

@@ -516,10 +516,21 @@ gh workflow run build.yaml --ref feature/wifi-ssid-mode \
 An empty `release_tag` builds Actions artifacts only. A non-empty tag publishes a fork pre-release after the
 selected release builds and required checks pass, with SHA-256 checksums and the exact source commit. Reusing a
 release tag is allowed only for the same commit. `include_macos_arm64=false` leaves out that package; it does not
-reuse or upload a local build. Fork releases build Android arm64, macOS arm64, and Windows amd64 and arm64 only; pass
-`-f include_linux=true` to add the Linux packages or `-f all_platforms=true` for the full matrix, which upstream always
-builds. Release dispatches skip redundant desktop debug builds. The upstream publishing job stays separate, including its external distribution
+reuse or upload a local build. Fork releases build Android, macOS and Windows only; pass `-f include_linux=true`
+to add the Linux packages, while upstream keeps building them by default. Release dispatches skip redundant
+desktop debug builds. The upstream publishing job stays separate, including its external distribution
 integrations.
+
+`quick-build.yaml` is the default: every push to `main` starts it, and it can be started by hand. It runs the same jobs
+for Android arm64, macOS arm64, and Windows amd64 and arm64 only, then publishes `ssid-<version>-<build>` from
+`pubspec.yaml`, so bump the build number in the same push. It refuses a build number that is already released. It has
+its own concurrency group, so neither workflow cancels the other. On `main` the full `build.yaml` starts only by hand;
+given the tag of a quick release of the same commit, it adds the remaining packages to it:
+
+```bash
+gh workflow run quick-build.yaml --ref main                    # build and release
+gh workflow run quick-build.yaml --ref main -f release=false   # Actions artifacts only
+```
 
 ## Verify
 
