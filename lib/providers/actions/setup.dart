@@ -481,6 +481,17 @@ class SetupAction extends _$SetupAction {
     unawaited(updateConfig());
   }
 
+  void setWifiModeEnabled(bool enabled) {
+    ref
+        .read(wifiModeSettingProvider.notifier)
+        .update((state) => state.copyWith(enabled: enabled));
+    if (enabled) {
+      unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
+      return;
+    }
+    changeMode(ref.read(wifiModeSettingProvider).fallback);
+  }
+
   /// For leaving an editor: a profile whose inputs match the config the Core
   /// already runs is not rebuilt, which on a large profile takes a while.
   void autoApplyProfile() {

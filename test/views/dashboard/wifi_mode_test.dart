@@ -94,6 +94,28 @@ void main() {
     expect(container.read(wifiModeSettingProvider).enabled, isFalse);
   });
 
+  for (final fallback in [Mode.rule, Mode.global]) {
+    testWidgets('turning automation off returns to ${fallback.name}', (
+      tester,
+    ) async {
+      await pumpCard(tester);
+      container.read(wifiModeSettingProvider.notifier).value = WifiModeSettings(
+        enabled: true,
+        rules: const {'Home': Mode.direct},
+        fallback: fallback,
+      );
+      container.listen(patchClashConfigProvider, (_, _) {});
+      container.read(setupActionProvider.notifier).changeMode(Mode.direct);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(container.read(wifiModeSettingProvider).enabled, isFalse);
+      expect(container.read(patchClashConfigProvider).mode, fallback);
+    });
+  }
+
   testWidgets('all rules remain visible without a nested list', (tester) async {
     await pumpCard(tester);
     container.read(wifiModeSettingProvider.notifier).value = WifiModeSettings(

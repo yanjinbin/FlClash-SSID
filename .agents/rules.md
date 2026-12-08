@@ -346,8 +346,10 @@ leaving a repo-wide policy as a comment reaches only the reader of that one file
   transport (`vpn`), so it counts as possibly Wi-Fi and the SSID read decides. Automation takes precedence over SSID
   suspension. An automated mode switch patches the Core without waiting for the config debounce and closes live
   connections when the SSID changed, since a flow keeps the mode it was matched under. Each poll also corrects manual
-  mode changes, and an SSID that cannot be read applies the fallback; disable automation to keep a manual mode. A second
-  consumer must widen that gate, not drop it.
+  mode changes, and an SSID that cannot be read applies the fallback. Both switches go through
+  `SetupAction.setWifiModeEnabled`: turning automation off returns to the fallback, and a manual mode chosen after that
+  stays. A listener on the setting would also fire on a restored backup and override its mode. A second consumer must
+  widen that gate, not drop it.
 - On Android the SSID permission is only `granted` once `ACCESS_BACKGROUND_LOCATION` is held too (Q+). Fine
   location alone reads the SSID in the foreground but returns `UNKNOWN_SSID` once the app is backgrounded, which is
   where on-demand spends most of its time. `getSsid` itself only needs fine location, so the split stays inside

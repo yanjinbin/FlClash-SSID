@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:fl_clash/common/common.dart';
@@ -23,16 +22,8 @@ class WifiModeSection extends ConsumerWidget {
         ConfigToggleItem(
           title: (l) => l.wifiMode,
           selector: wifiModeSettingProvider.select((state) => state.enabled),
-          onChanged: (ref, value) {
-            ref
-                .read(wifiModeSettingProvider.notifier)
-                .update((state) => state.copyWith(enabled: value));
-            if (value) {
-              unawaited(
-                ref.read(locationPermissionsProvider.notifier).refresh(),
-              );
-            }
-          },
+          onChanged: (ref, value) =>
+              ref.read(setupActionProvider.notifier).setWifiModeEnabled(value),
         ),
         if (settings.enabled)
           ListItem(
