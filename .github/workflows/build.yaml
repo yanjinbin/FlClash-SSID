@@ -17,7 +17,7 @@ on:
         type: boolean
         default: true
       include_linux:
-        description: 'Build Linux as well; fork releases default to Android, macOS and Windows'
+        description: 'Build Linux as well; fork releases default to Android arm64, macOS arm64 and Windows'
         type: boolean
         default: false
 
@@ -431,8 +431,13 @@ jobs:
           ]
           if os.environ['INCLUDE_MACOS_ARM64'] != 'true':
               builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'arm64')]
-          if os.environ['IS_FORK'] == 'true' and os.environ['INCLUDE_LINUX'] != 'true':
-              builds = [b for b in builds if b['platform'] != 'linux']
+          if os.environ['IS_FORK'] == 'true':
+              builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'amd64')]
+              for build in builds:
+                  if build['platform'] == 'android':
+                      build['arch'] = 'arm64'
+              if os.environ['INCLUDE_LINUX'] != 'true':
+                  builds = [b for b in builds if b['platform'] != 'linux']
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('matrix=' + json.dumps({'include': builds}) + '\n')
           PYTHON
@@ -586,6 +591,9 @@ jobs:
           args=(--tag "$PACKAGE_TAG")
           if [[ "$IS_STABLE" == 'true' ]]; then
             args+=(--env stable)
+          fi
+          if [[ '${{ matrix.platform }}' == 'android' && -n '${{ matrix.arch }}' ]]; then
+            args+=(--arch '${{ matrix.arch }}')
           fi
           dart tool/package.dart ${{ matrix.platform }} "${args[@]}" -v
 
