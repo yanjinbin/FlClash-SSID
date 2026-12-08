@@ -523,13 +523,23 @@ integrations.
 
 `quick-build.yaml` is the default: every push to `main` starts it, and it can be started by hand. It runs the same jobs
 for Android arm64, macOS arm64, and Windows amd64 and arm64 only, then publishes `ssid-<version>-<build>` from
-`pubspec.yaml`, so bump the build number in the same push. It refuses a build number that is already released. It has
+`pubspec.yaml`, so bump the build number in the same push. It refuses a build number released from another commit. It has
 its own concurrency group, so neither workflow cancels the other. On `main` the full `build.yaml` starts only by hand;
 given the tag of a quick release of the same commit, it adds the remaining packages to it:
 
 ```bash
 gh workflow run quick-build.yaml --ref main                    # build and release
 gh workflow run quick-build.yaml --ref main -f release=false   # Actions artifacts only
+```
+
+No release waits for macOS arm64, because GitHub often cancels that job before a runner takes it. The release goes out
+with the other packages, and the macOS arm64 package is added when its job ends. If the job was cancelled, the run shows
+as failed although the release is out. Build the package on an Apple silicon Mac from the released commit and add it,
+which also updates the checksums and the manifest:
+
+```bash
+FLUTTER_MACOS_ARM64_ONLY=true dart tool/package.dart macos --tag v<version> --env stable --out <dir>
+tool/attach_release.sh ssid-<version>-<build> <dir>
 ```
 
 ## Verify
