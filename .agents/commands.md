@@ -517,8 +517,8 @@ An empty `release_tag` builds Actions artifacts only. A non-empty tag publishes 
 selected release builds and required checks pass, with SHA-256 checksums and the exact source commit. Reusing a
 release tag is allowed only for the same commit. `include_macos_arm64=false` leaves out that package; it does not
 reuse or upload a local build. Fork releases build Android arm64, macOS arm64, and Windows amd64 and arm64 only; pass
-`-f include_linux=true` to add the Linux packages, while upstream keeps building the full matrix. Release dispatches
-skip redundant desktop debug builds. The upstream publishing job stays separate, including its external distribution
+`-f include_linux=true` to add the Linux packages or `-f all_platforms=true` for the full matrix, which upstream always
+builds. Release dispatches skip redundant desktop debug builds. The upstream publishing job stays separate, including its external distribution
 integrations.
 
 ## Verify
