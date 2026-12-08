@@ -15,12 +15,6 @@ import (
 const disneyAuthHeader = "Bearer ZGlzbmV5JmJyb3dzZXImMS4wLjA.Cu56AgSfBTDag5NiRA81oLHkDZfu5L3CKadnefEAY84"
 
 var (
-	youTubeRegionPatterns = []*regexp.Regexp{
-		regexp.MustCompile(`(?i)id=["']country-code["'][^>]*>\s*([A-Za-z]{2,3})\s*<`),
-		regexp.MustCompile(`"GL"\s*:\s*"([A-Za-z]{2})"`),
-		regexp.MustCompile(`"countryCode"\s*:\s*"([A-Za-z]{2})"`),
-		regexp.MustCompile(`"country_code"\s*:\s*"([A-Za-z]{2})"`),
-	}
 	tikTokRegionPattern    = regexp.MustCompile(`"webapp\.app-context"\s*:\s*\{[^{}]*?"region"\s*:\s*"([^"]*)"`)
 	primeRegionPattern     = regexp.MustCompile(`"currentTerritory":"([^"]+)"`)
 	disneyAssertionPattern = regexp.MustCompile(`"assertion"\s*:\s*"([^"]+)"`)
@@ -29,9 +23,7 @@ var (
 	disneySupportedPattern = regexp.MustCompile(`"inSupportedLocation"\s*:\s*(false|true)`)
 	spotifyCountryPattern  = regexp.MustCompile(`"countryCode"\s*:\s*"([^"]+)"`)
 	discordCountryPattern  = regexp.MustCompile(`"country_code"\s*:\s*"([^"]+)"`)
-	geminiRegionMarker     = `,2,1,200,"`
 	claudeBlockedRegions   = []string{"AF", "BY", "CN", "CU", "HK", "IR", "KP", "MO", "RU", "SY"}
-	geminiBlockedRegions   = []string{"CHN", "RUS", "BLR", "CUB", "IRN", "PRK", "SYR"}
 
 	// A playable episode runs past the small body cap; only its leading code is read.
 	bilibiliCodePattern = regexp.MustCompile(`^\s*\{\s*"code"\s*:\s*(-?\d+)`)
@@ -68,102 +60,19 @@ func claudeItem(result *ProbeResult) ServiceCheckItem {
 	return item
 }
 
-func checkGemini(env serviceEnv) ServiceCheckItem {
-	return geminiItem(env.scan("https://gemini.google.com", func(tail string) bool {
-		index := strings.Index(tail, geminiRegionMarker)
-		return index >= 0 && index+len(geminiRegionMarker)+3 <= len(tail)
-	}))
-}
-
-func geminiItem(result *ProbeResult) ServiceCheckItem {
-	item := itemFrom(result)
-	if !answered(item, result) {
-		return item
-	}
-	index := strings.Index(result.Body, geminiRegionMarker)
-	if index < 0 || index+len(geminiRegionMarker)+3 > len(result.Body) {
-		item.Status = serviceFailed
-		return item
-	}
-	start := index + len(geminiRegionMarker)
-	code := result.Body[start : start+3]
-	if !isAsciiUpper(code) {
-		item.Status = serviceFailed
-		return item
-	}
-	item.Region = normalizeRegion(code)
-	item.Status = serviceAvailable
-	if slices.Contains(geminiBlockedRegions, code) {
-		item.Status = serviceUnsupportedRegion
-	}
-	return item
-}
-
-// checkChatGpt folds Verge's separate iOS and Web results into one entry: the
-// card shows a single row per service, and a split would put two identical
-// OpenAI icons next to each other.
 func checkChatGpt(env serviceEnv) ServiceCheckItem {
-	ios := env.get("https://ios.chat.openai.com/", serviceSmallMaxBody)
-	item := itemFrom(ios)
-	if answered(item, ios) {
-		item.Status = chatGptIosStatus(ios)
-	}
-
-	readChatGptTrace(&item, env.get("https://chat.openai.com/cdn-cgi/trace", serviceSmallMaxBody))
-
-	web := env.get("https://api.openai.com/compliance/cookie_requirements", serviceSmallMaxBody)
-	if webItem := itemFrom(web); answered(webItem, web) &&
-		bodyContains(web, "unsupported_country") {
-		item.Status = serviceUnsupportedRegion
-	}
-	return item
+	return chatGptItem(env.get("https://chatgpt.com/cdn-cgi/trace", serviceSmallMaxBody))
 }
 
-func readChatGptTrace(item *ServiceCheckItem, trace *ProbeResult) {
-	if traceItem := itemFrom(trace); answered(traceItem, trace) {
-		item.Region = normalizeRegion(traceValue(trace.Body, "loc"))
-		item.Ip = traceIp(trace.Body)
-	}
-}
-
-func chatGptIosStatus(result *ProbeResult) string {
-	switch {
-	case bodyContains(result, "you may be connected to a disallowed isp"):
-		return serviceDisallowedIsp
-	case bodyContains(result, "sorry, you have been blocked"):
-		return serviceBlocked
-	case bodyContains(result, "request is not allowed. please try again later."):
-		// Being turned away as an API client is what a reachable region looks
-		// like here; anything else means the request never got that far.
-		return serviceAvailable
-	default:
-		return serviceFailed
-	}
-}
-
-func checkYouTubePremium(env serviceEnv) ServiceCheckItem {
-	result := env.get("https://www.youtube.com/premium?hl=en", serviceHtmlMaxBody)
+func chatGptItem(result *ProbeResult) ServiceCheckItem {
 	item := itemFrom(result)
 	if !answered(item, result) {
 		return item
 	}
-	for _, pattern := range youTubeRegionPatterns {
-		if code := firstSubmatch(pattern, result.Body); code != "" {
-			item.Region = normalizeRegion(code)
-			break
-		}
-	}
-	switch {
-	case bodyContains(result,
-		"youtube premium is not available in your country",
-		"premium is not available in your country",
-		"premium is not available in your region"):
-		item.Status = serviceUnsupportedRegion
-	case result.StatusCode >= 200 && result.StatusCode < 300 &&
-		bodyContains(result, "youtube premium", "ad-free", `"browseid":"spunlimited"`):
-		item.Status = serviceAvailable
-	default:
-		item.Status = statusFromCode(result.StatusCode)
+	item.Status = statusFromCode(result.StatusCode)
+	if item.Status == serviceAvailable {
+		item.Region = normalizeRegion(traceValue(result.Body, "loc"))
+		item.Ip = traceIp(result.Body)
 	}
 	return item
 }
