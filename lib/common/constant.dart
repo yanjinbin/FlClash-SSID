@@ -112,6 +112,10 @@ const appIconExtent = 52.0;
 
 const renderThrottleDuration = Duration(milliseconds: 300);
 const defaultUpdateDuration = Duration(days: 1);
+
+const updateCheckIntervalOptions = [1, 3, 7, 14, 30];
+
+const defaultUpdateCheckInterval = 1;
 const MMDB = 'GEOIP.metadb';
 const ASN = 'ASN.mmdb';
 const GEOIP = 'GEOIP.dat';

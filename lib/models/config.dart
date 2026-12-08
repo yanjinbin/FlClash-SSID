@@ -290,6 +290,8 @@ abstract class AppSettingProps with _$AppSettingProps {
     TabAnimation tabAnimation,
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
+    @Default(defaultUpdateCheckInterval) int updateCheckInterval,
+    DateTime? lastUpdateCheck,
     @Default(false) bool disableUpdateCheck,
     String? skippedUpdateVersion,
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,

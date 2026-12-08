@@ -196,6 +196,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get autoCheckUpdate => '업데이트 자동 확인';
 
   @override
+  String get updateCheckInterval => '업데이트 확인 간격';
+
+  @override
   String get disableUpdateCheck => '업데이트 확인 금지';
 
   @override
@@ -2484,6 +2487,16 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count초',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일',
     );
     return '$_temp0';
   }

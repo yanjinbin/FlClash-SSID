@@ -195,6 +195,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoCheckUpdate => '自动检查更新';
 
   @override
+  String get updateCheckInterval => '检查更新间隔';
+
+  @override
   String get disableUpdateCheck => '禁止检查更新';
 
   @override
@@ -2414,6 +2417,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String secondsCount(num count) {
     return '$count 秒';
+  }
+
+  @override
+  String daysCount(num count) {
+    return '$count 天';
   }
 
   @override

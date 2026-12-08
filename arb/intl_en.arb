@@ -61,6 +61,7 @@
   "logcat": "Logcat",
   "logcatDesc": "Turning off Logcat hides the logs entry.",
   "autoCheckUpdate": "Auto check for updates",
+  "updateCheckInterval": "Update check interval",
   "disableUpdateCheck": "Disable update checks",
   "disableUpdateCheckDesc": "No new version is checked, reminded or offered, including the check in About.",
   "skipThisVersion": "Skip this version",
@@ -834,6 +835,7 @@
   "geoSkipped": "{name} is already up to date",
   "geoUpdated": "{name} updated",
   "secondsCount": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
   "proxiesCount": "{count, plural, =1{1 proxy} other{{label} proxies}}",
   "@proxiesCount": {
     "placeholders": {

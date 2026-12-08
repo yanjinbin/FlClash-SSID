@@ -197,6 +197,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get autoCheckUpdate => 'Rechercher les mises à jour automatiquement';
 
   @override
+  String get updateCheckInterval => 'Intervalle de recherche des mises à jour';
+
+  @override
   String get disableUpdateCheck => 'Désactiver la recherche de mises à jour';
 
   @override
@@ -2588,6 +2591,17 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count secondes',
       one: '1 seconde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
     );
     return '$_temp0';
   }

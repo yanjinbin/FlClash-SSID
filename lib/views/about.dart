@@ -65,6 +65,9 @@ class AboutView extends ConsumerWidget {
     final updateCheckDisabled = ref.watch(
       appSettingProvider.select((state) => state.disableUpdateCheck),
     );
+    final autoCheckUpdate = ref.watch(
+      appSettingProvider.select((state) => state.autoCheckUpdate),
+    );
     final skippedVersion = ref.watch(
       appSettingProvider.select((state) => state.skippedUpdateVersion),
     );
@@ -124,6 +127,22 @@ class AboutView extends ConsumerWidget {
                       .read(appSettingProvider.notifier)
                       .update(
                         (state) => state.copyWith(autoCheckUpdate: value),
+                      ),
+                ),
+              if (!updateCheckDisabled && autoCheckUpdate)
+                ConfigOptionsItem<int>(
+                  leading: const _GlyphBadge(glyph: AppGlyphs.clock),
+                  minHeight: badgeRowHeight,
+                  title: (l) => l.updateCheckInterval,
+                  options: updateCheckIntervalOptions,
+                  textBuilder: context.appLocalizations.daysCount,
+                  selector: appSettingProvider.select(
+                    (state) => state.updateCheckInterval,
+                  ),
+                  onChanged: (ref, value) => ref
+                      .read(appSettingProvider.notifier)
+                      .update(
+                        (state) => state.copyWith(updateCheckInterval: value),
                       ),
                 ),
               if (!updateCheckDisabled)

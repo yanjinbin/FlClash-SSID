@@ -196,6 +196,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoCheckUpdate => 'Auto check for updates';
 
   @override
+  String get updateCheckInterval => 'Update check interval';
+
+  @override
   String get disableUpdateCheck => 'Disable update checks';
 
   @override
@@ -2554,6 +2557,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count seconds',
       one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
     );
     return '$_temp0';
   }

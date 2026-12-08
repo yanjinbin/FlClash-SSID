@@ -373,6 +373,13 @@ void main() {
       linkRowHeight,
     );
 
+    expect(container.read(appSettingProvider).updateCheckInterval, 1);
+    await tester.tap(find.text(l10n.updateCheckInterval));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.daysCount(7)));
+    await tester.pumpAndSettle();
+    expect(container.read(appSettingProvider).updateCheckInterval, 7);
+
     expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
     await tester.tap(
       find.descendant(
@@ -382,6 +389,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(container.read(appSettingProvider).autoCheckUpdate, isFalse);
+    expect(find.text(l10n.updateCheckInterval), findsNothing);
 
     expect(
       container.read(appSettingProvider).updateChannel,

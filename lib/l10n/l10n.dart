@@ -480,6 +480,12 @@ abstract class AppLocalizations {
   /// **'Auto check for updates'**
   String get autoCheckUpdate;
 
+  /// No description provided for @updateCheckInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check interval'**
+  String get updateCheckInterval;
+
   /// No description provided for @disableUpdateCheck.
   ///
   /// In en, this message translates to:
@@ -4673,6 +4679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
   String secondsCount(num count);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(num count);
 
   /// No description provided for @proxiesCount.
   ///
