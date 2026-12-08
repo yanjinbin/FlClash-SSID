@@ -39,6 +39,12 @@ _AppSettingProps _$AppSettingPropsFromJson(
       TabAnimation.fade,
   floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? true,
   autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
+  updateCheckInterval:
+      (json['updateCheckInterval'] as num?)?.toInt() ??
+      defaultUpdateCheckInterval,
+  lastUpdateCheck: json['lastUpdateCheck'] == null
+      ? null
+      : DateTime.parse(json['lastUpdateCheck'] as String),
   disableUpdateCheck: json['disableUpdateCheck'] as bool? ?? false,
   skippedUpdateVersion: json['skippedUpdateVersion'] as String?,
   updateChannel:
@@ -112,6 +118,8 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'tabAnimation': _$TabAnimationEnumMap[instance.tabAnimation]!,
       'floatingNavigationBar': instance.floatingNavigationBar,
       'autoCheckUpdate': instance.autoCheckUpdate,
+      'updateCheckInterval': instance.updateCheckInterval,
+      'lastUpdateCheck': instance.lastUpdateCheck?.toIso8601String(),
       'disableUpdateCheck': instance.disableUpdateCheck,
       'skippedUpdateVersion': instance.skippedUpdateVersion,
       'updateChannel': _$UpdateChannelEnumMap[instance.updateChannel]!,

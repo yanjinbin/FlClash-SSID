@@ -20,6 +20,10 @@ on:
         description: 'Build Linux as well; fork releases default to Android arm64, macOS arm64 and Windows'
         type: boolean
         default: false
+      all_platforms:
+        description: 'Build every platform and Android ABI in the fork, Linux and Intel macOS included'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -409,6 +413,7 @@ jobs:
         env:
           INCLUDE_MACOS_ARM64: ${{ github.event_name != 'workflow_dispatch' || inputs.include_macos_arm64 }}
           INCLUDE_LINUX: ${{ inputs.include_linux }}
+          ALL_PLATFORMS: ${{ inputs.all_platforms }}
           IS_FORK: ${{ github.repository != 'chen08209/FlClash' }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
@@ -431,7 +436,7 @@ jobs:
           ]
           if os.environ['INCLUDE_MACOS_ARM64'] != 'true':
               builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'arm64')]
-          if os.environ['IS_FORK'] == 'true':
+          if os.environ['IS_FORK'] == 'true' and os.environ['ALL_PLATFORMS'] != 'true':
               builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'amd64')]
               for build in builds:
                   if build['platform'] == 'android':

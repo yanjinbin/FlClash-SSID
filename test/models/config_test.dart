@@ -157,6 +157,8 @@ void main() {
       expect(restored.closeConnections, true);
       expect(restored.tabAnimation, TabAnimation.fade);
       expect(restored.autoCheckUpdate, true);
+      expect(restored.updateCheckInterval, 1);
+      expect(restored.lastUpdateCheck, isNull);
       expect(restored.sidebarExpanded, true);
       expect(restored.minimizeOnExit, true);
       expect(restored.restoreStrategy, RestoreStrategy.compatible);

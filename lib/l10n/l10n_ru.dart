@@ -198,6 +198,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoCheckUpdate => 'Автопроверка обновлений';
 
   @override
+  String get updateCheckInterval => 'Интервал проверки обновлений';
+
+  @override
   String get disableUpdateCheck => 'Запретить проверку обновлений';
 
   @override
@@ -2562,6 +2565,19 @@ class AppLocalizationsRu extends AppLocalizations {
       many: '$count секунд',
       few: '$count секунды',
       one: '$count секунда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
     );
     return '$_temp0';
   }

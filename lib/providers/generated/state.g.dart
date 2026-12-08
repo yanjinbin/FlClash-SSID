@@ -2949,20 +2949,17 @@ final class SelectedProxyNameFamily extends $Family
   String toString() => r'selectedProxyNameProvider';
 }
 
-/// What a group's row shows for its pick: the pick itself, unless the setting
-/// asks for the node a nested group finally exits through.
+/// The group row's label, with the node its pick finally exits through.
 
 @ProviderFor(selectedProxyDisplayName)
 final selectedProxyDisplayNameProvider = SelectedProxyDisplayNameFamily._();
 
-/// What a group's row shows for its pick: the pick itself, unless the setting
-/// asks for the node a nested group finally exits through.
+/// The group row's label, with the node its pick finally exits through.
 
 final class SelectedProxyDisplayNameProvider
     extends $FunctionalProvider<String?, String?, String?>
     with $Provider<String?> {
-  /// What a group's row shows for its pick: the pick itself, unless the setting
-  /// asks for the node a nested group finally exits through.
+  /// The group row's label, with the node its pick finally exits through.
   SelectedProxyDisplayNameProvider._({
     required SelectedProxyDisplayNameFamily super.from,
     required String super.argument,
@@ -3018,8 +3015,7 @@ final class SelectedProxyDisplayNameProvider
 String _$selectedProxyDisplayNameHash() =>
     r'9a325a41ec5d1bd4434c6799ffbcecc56f3efc49';
 
-/// What a group's row shows for its pick: the pick itself, unless the setting
-/// asks for the node a nested group finally exits through.
+/// The group row's label, with the node its pick finally exits through.
 
 final class SelectedProxyDisplayNameFamily extends $Family
     with $FunctionalFamilyOverride<String?, String> {
@@ -3032,8 +3028,7 @@ final class SelectedProxyDisplayNameFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What a group's row shows for its pick: the pick itself, unless the setting
-  /// asks for the node a nested group finally exits through.
+  /// The group row's label, with the node its pick finally exits through.
 
   SelectedProxyDisplayNameProvider call(String groupName) =>
       SelectedProxyDisplayNameProvider._(argument: groupName, from: this);

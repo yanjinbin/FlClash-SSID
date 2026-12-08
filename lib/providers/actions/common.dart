@@ -4,6 +4,7 @@ part of '../action.dart';
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
   bool _isUpdatingTraffic = false;
+  bool _isAutoCheckingUpdate = false;
   CancelToken? _updateCancelToken;
 
   @override
@@ -93,18 +94,35 @@ class CommonAction extends _$CommonAction {
   Future<bool> autoCheckUpdate() async {
     final setting = ref.read(appSettingProvider);
     if (!setting.autoCheckUpdate || setting.disableUpdateCheck) return false;
-    final Map<String, dynamic>? res;
+    if (_isAutoCheckingUpdate || !_isUpdateCheckDue(setting)) return false;
+    _isAutoCheckingUpdate = true;
     try {
-      res = await request.checkForUpdate(setting.updateChannel);
-    } catch (error) {
-      commonPrint.log(
-        'checkForUpdate failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-      return false;
+      final Map<String, dynamic>? res;
+      try {
+        res = await request.checkForUpdate(setting.updateChannel);
+      } catch (error) {
+        commonPrint.log(
+          'checkForUpdate failed: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+        return false;
+      }
+      ref
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(lastUpdateCheck: DateTime.now()));
+      await checkUpdateResultHandle(data: res);
+      return res != null;
+    } finally {
+      _isAutoCheckingUpdate = false;
     }
-    await checkUpdateResultHandle(data: res);
-    return res != null;
+  }
+
+  bool _isUpdateCheckDue(AppSettingProps setting) {
+    final last = setting.lastUpdateCheck;
+    if (last == null) return true;
+    final elapsed = DateTime.now().difference(last);
+    return elapsed.isNegative ||
+        elapsed >= Duration(days: setting.updateCheckInterval);
   }
 
   TextSpan _releaseSpan(BuildContext context, String tagName, String? body) {

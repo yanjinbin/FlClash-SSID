@@ -196,6 +196,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoCheckUpdate => '更新の自動チェック';
 
   @override
+  String get updateCheckInterval => '更新のチェック間隔';
+
+  @override
   String get disableUpdateCheck => '更新の確認を禁止';
 
   @override
@@ -2437,6 +2440,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String secondsCount(num count) {
     return '$count 秒';
+  }
+
+  @override
+  String daysCount(num count) {
+    return '$count 日';
   }
 
   @override
