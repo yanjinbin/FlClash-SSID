@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -74,18 +72,9 @@ class WifiModeCard extends ConsumerWidget {
                 DashboardSwitch(
                   semanticLabel: l.wifiMode,
                   value: settings.enabled,
-                  onChanged: (value) {
-                    ref
-                        .read(wifiModeSettingProvider.notifier)
-                        .update((state) => state.copyWith(enabled: value));
-                    if (value) {
-                      unawaited(
-                        ref
-                            .read(locationPermissionsProvider.notifier)
-                            .refresh(),
-                      );
-                    }
-                  },
+                  onChanged: ref
+                      .read(setupActionProvider.notifier)
+                      .setWifiModeEnabled,
                 ),
               ],
             ),

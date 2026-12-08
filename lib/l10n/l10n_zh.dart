@@ -3298,7 +3298,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wifiModeDesc =>
-      'FlClash 运行时，根据 SSID 精确匹配并切换出站模式；其他网络或无法读取 SSID 时使用默认模式。设置保存在本地，不依赖订阅 YAML。启用后，排除 SSID 功能暂停生效。手动切换模式后，下次检查会恢复为 SSID 规则指定的模式或默认模式；如需保持手动模式，请关闭此功能。';
+      'FlClash 运行时，根据 SSID 精确匹配并切换出站模式；其他网络或无法读取 SSID 时使用默认模式。设置保存在本地，不依赖订阅 YAML。启用后，排除 SSID 功能暂停生效。手动切换模式后，下次检查会恢复为 SSID 规则指定的模式或默认模式；关闭此功能会切回默认模式，之后手动选择的模式会保持不变。';
 
   @override
   String get ssidTooLong => 'SSID 不能超过 32 个 UTF-8 字节。';

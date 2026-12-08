@@ -6237,7 +6237,7 @@ abstract class AppLocalizations {
   /// No description provided for @wifiModeDesc.
   ///
   /// In en, this message translates to:
-  /// **'Match the SSID exactly and switch the outbound mode while FlClash is running. Other networks or an unavailable SSID use the default mode. Settings are stored locally and do not use subscription YAML. SSID exclusions are inactive while this is enabled. Manual mode changes are reset to the SSID rule or default mode at the next check. Turn this feature off to keep a manual mode.'**
+  /// **'Match the SSID exactly and switch the outbound mode while FlClash is running. Other networks or an unavailable SSID use the default mode. Settings are stored locally and do not use subscription YAML. SSID exclusions are inactive while this is enabled. Manual mode changes are reset to the SSID rule or default mode at the next check. Turning this feature off returns to the default mode; a mode you choose after that is kept.'**
   String get wifiModeDesc;
 
   /// No description provided for @ssidTooLong.

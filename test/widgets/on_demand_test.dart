@@ -391,6 +391,25 @@ void main() {
     expect(container.read(suspendProvider), isFalse);
   });
 
+  testWidgets('turning mode switching off returns to the default mode', (
+    tester,
+  ) async {
+    await pumpView(tester);
+    container.read(wifiModeSettingProvider.notifier).value =
+        const WifiModeSettings(enabled: true, rules: {'Home': Mode.direct});
+    container.listen(patchClashConfigProvider, (_, _) {});
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(mode: Mode.direct));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+
+    expect(container.read(wifiModeSettingProvider).enabled, isFalse);
+    expect(container.read(patchClashConfigProvider).mode, Mode.rule);
+  });
+
   testWidgets('SSID rules accept a custom name and a chosen mode', (
     tester,
   ) async {

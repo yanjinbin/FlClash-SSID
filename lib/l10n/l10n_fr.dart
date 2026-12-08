@@ -3543,7 +3543,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wifiModeDesc =>
-      'Pendant que FlClash fonctionne, le mode change selon une correspondance exacte du SSID. Les autres réseaux ou un SSID indisponible utilisent le mode par défaut. Les réglages sont locaux, sans YAML d’abonnement. Les exclusions SSID sont inactives lorsque cette fonction est activée. Au prochain contrôle, le mode manuel est remplacé par celui de la règle SSID ou le mode par défaut. Désactivez cette fonction pour conserver un mode manuel.';
+      'Pendant que FlClash fonctionne, le mode change selon une correspondance exacte du SSID. Les autres réseaux ou un SSID indisponible utilisent le mode par défaut. Les réglages sont locaux, sans YAML d’abonnement. Les exclusions SSID sont inactives lorsque cette fonction est activée. Au prochain contrôle, le mode manuel est remplacé par celui de la règle SSID ou le mode par défaut. Désactiver cette fonction rétablit le mode par défaut ; un mode choisi ensuite est conservé.';
 
   @override
   String get ssidTooLong => 'Le SSID ne doit pas dépasser 32 octets UTF-8.';

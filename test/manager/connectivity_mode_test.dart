@@ -5,6 +5,7 @@ import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/connectivity_manager.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -199,6 +200,34 @@ void main() {
 
     expect(currentMode(), Mode.direct);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('toggling automation moves between the SSID rule and fallback', (
+    tester,
+  ) async {
+    await pumpManager(tester, readSsid: () async => 'Home');
+    await enableModeRules(tester);
+    final action = container.read(setupActionProvider.notifier);
+
+    connectivity.add(_wifi);
+    await tester.pump();
+    await tester.pump();
+    expect(currentMode(), Mode.direct);
+
+    action.setWifiModeEnabled(false);
+    await tester.pump(const Duration(seconds: 5));
+    expect(currentMode(), Mode.rule);
+
+    action.changeMode(Mode.global);
+    await tester.pump(const Duration(seconds: 5));
+    expect(currentMode(), Mode.global, reason: 'a manual mode stays');
+
+    action.setWifiModeEnabled(true);
+    await tester.pump();
+    await tester.pump();
+    expect(currentMode(), Mode.direct);
+
+    await finish(tester);
   });
 
   testWidgets('drops live connections when the SSID changes', (tester) async {

@@ -3410,7 +3410,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get wifiModeDesc =>
-      'FlClash 실행 중 SSID가 정확히 일치하면 모드를 전환합니다. 다른 네트워크나 읽을 수 없는 SSID에는 기본 모드를 사용합니다. 설정은 로컬에 저장되며 구독 YAML을 사용하지 않습니다. 활성화 중에는 SSID 제외가 적용되지 않습니다. 수동으로 모드를 변경해도 다음 확인 시 SSID 규칙의 모드 또는 기본 모드로 돌아갑니다. 수동 모드를 유지하려면 이 기능을 끄세요.';
+      'FlClash 실행 중 SSID가 정확히 일치하면 모드를 전환합니다. 다른 네트워크나 읽을 수 없는 SSID에는 기본 모드를 사용합니다. 설정은 로컬에 저장되며 구독 YAML을 사용하지 않습니다. 활성화 중에는 SSID 제외가 적용되지 않습니다. 수동으로 모드를 변경해도 다음 확인 시 SSID 규칙의 모드 또는 기본 모드로 돌아갑니다. 이 기능을 끄면 기본 모드로 돌아가며, 그 후 수동으로 선택한 모드는 유지됩니다.';
 
   @override
   String get ssidTooLong => 'SSID는 UTF-8 기준 32바이트를 넘을 수 없습니다.';
