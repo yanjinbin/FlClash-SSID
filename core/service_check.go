@@ -17,12 +17,9 @@ const (
 	serviceCheckConcurrency  = 4
 	serviceSweepBudgetFactor = 6
 
-	// Region markers sit deep inside these pages; endpoints that answer with a
-	// few lines get the small cap.
-	serviceHtmlMaxBody  = 512 * 1024
 	serviceSmallMaxBody = 16 * 1024
 
-	// Gemini's region sits past 800 KiB, Prime Video's at times past 4 MiB.
+	// Prime Video's region sits at times past 4 MiB.
 	serviceScanMaxBody = 8 * 1024 * 1024
 )
 
@@ -104,10 +101,10 @@ type serviceChecker struct {
 var serviceCheckers = []serviceChecker{
 	{name: "google", check: checkReachable("https://www.google.com/generate_204")},
 	{name: "github", check: checkReachable("https://github.com/")},
-	{name: "youtube", check: checkYouTubePremium},
+	{name: "youtube", check: checkReachable("https://www.youtube.com/generate_204")},
 	{name: "chatgpt", check: checkChatGpt},
 	{name: "claude", check: checkClaude},
-	{name: "gemini", check: checkGemini},
+	{name: "gemini", check: checkReachable("https://gemini.google.com/app")},
 	{name: "netflix", check: checkNetflix},
 	{name: "disney-plus", check: checkDisneyPlus},
 	{name: "prime-video", check: checkPrimeVideo},

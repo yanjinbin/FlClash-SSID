@@ -25,32 +25,10 @@ func TestNormalizeRegion(t *testing.T) {
 	}
 }
 
-func TestNormalizeRegionCoversTheBlockLists(t *testing.T) {
-	for _, code := range geminiBlockedRegions {
-		if normalizeRegion(code) == "" {
-			t.Errorf("gemini block list entry %q does not fold to an alpha-2 code", code)
-		}
-	}
+func TestClaudeBlockListIsAlpha2(t *testing.T) {
 	for _, code := range claudeBlockedRegions {
 		if normalizeRegion(code) != code {
 			t.Errorf("claude block list entry %q is not already alpha-2", code)
-		}
-	}
-}
-
-// The iOS endpoint turns API clients away even where ChatGPT works, so that
-// refusal is the success signal and anything else is not.
-func TestChatGptIosStatus(t *testing.T) {
-	cases := map[string]string{
-		"Request is not allowed. Please try again later.": serviceAvailable,
-		"You may be connected to a disallowed ISP":        serviceDisallowedIsp,
-		"Sorry, you have been blocked":                    serviceBlocked,
-		"<html>something else entirely</html>":            serviceFailed,
-		"":                                                serviceFailed,
-	}
-	for body, want := range cases {
-		if got := chatGptIosStatus(&ProbeResult{Body: body}); got != want {
-			t.Errorf("chatGptIosStatus(%q) = %q, want %q", body, got, want)
 		}
 	}
 }
@@ -119,27 +97,6 @@ func TestSpotifyRegionPrefersTheRedirectedPath(t *testing.T) {
 	}
 }
 
-func TestYouTubeRegionPatterns(t *testing.T) {
-	bodies := map[string]string{
-		`<span id="country-code"> GB </span>`: "GB",
-		`{"GL":"JP","other":1}`:               "JP",
-		`{"countryCode":"KR"}`:                "KR",
-		`{"country_code":"BR"}`:               "BR",
-	}
-	for body, want := range bodies {
-		var got string
-		for _, pattern := range youTubeRegionPatterns {
-			if code := firstSubmatch(pattern, body); code != "" {
-				got = normalizeRegion(code)
-				break
-			}
-		}
-		if got != want {
-			t.Errorf("region from %q = %q, want %q", body, got, want)
-		}
-	}
-}
-
 func TestDisneyAndPrimePatterns(t *testing.T) {
 	if got := firstSubmatch(disneyAssertionPattern, `{"assertion":"abc.def"}`); got != "abc.def" {
 		t.Errorf("assertion = %q", got)
@@ -155,24 +112,6 @@ func TestDisneyAndPrimePatterns(t *testing.T) {
 	}
 }
 
-// Google's list of Gemini regions (support.google.com/gemini/answer/13575153)
-// names Hong Kong and Macau.
-func TestGeminiItemJudgesTheRegionItReads(t *testing.T) {
-	cases := map[string]struct{ status, region string }{
-		"HKG": {serviceAvailable, "HK"},
-		"MAC": {serviceAvailable, "MO"},
-		"JPN": {serviceAvailable, "JP"},
-		"CHN": {serviceUnsupportedRegion, "CN"},
-		"RUS": {serviceUnsupportedRegion, "RU"},
-	}
-	for code, want := range cases {
-		item := geminiItem(&ProbeResult{StatusCode: 200, Body: "[[" + geminiRegionMarker + code + `"]]`})
-		if item.Status != want.status || item.Region != want.region {
-			t.Errorf("%s: item = %+v, want %s in %s", code, item, want.status, want.region)
-		}
-	}
-}
-
 func TestClaudeItemReportsTheAddressTheServiceSaw(t *testing.T) {
 	item := claudeItem(&ProbeResult{StatusCode: 200, Body: "fl=abc\nip=198.51.100.9\nloc=US\n"})
 	if item.Ip != "198.51.100.9" || item.Region != "US" || item.Status != serviceAvailable {
@@ -180,17 +119,16 @@ func TestClaudeItemReportsTheAddressTheServiceSaw(t *testing.T) {
 	}
 }
 
-func TestReadChatGptTraceReportsTheAddressTheServiceSaw(t *testing.T) {
-	item := ServiceCheckItem{Status: serviceAvailable}
-	readChatGptTrace(&item, &ProbeResult{StatusCode: 200, Body: "ip=2001:db8::7\nloc=JP\n"})
-	if item.Ip != "2001:db8::7" || item.Region != "JP" {
-		t.Errorf("item = %+v, want the trace's address and region", item)
+func TestChatGptItemIsAvailableWhenTheTraceAnswers(t *testing.T) {
+	item := chatGptItem(&ProbeResult{StatusCode: 200, Body: "ip=2001:db8::7\nloc=JP\n"})
+	if item.Status != serviceAvailable || item.Ip != "2001:db8::7" || item.Region != "JP" {
+		t.Errorf("item = %+v, want it available with the trace's address and region", item)
 	}
-
-	unanswered := ServiceCheckItem{Status: serviceAvailable}
-	readChatGptTrace(&unanswered, &ProbeResult{Error: probeErrorTimeout})
-	if unanswered.Ip != "" || unanswered.Region != "" {
-		t.Errorf("item = %+v, want nothing from a trace that never answered", unanswered)
+	if item := chatGptItem(&ProbeResult{StatusCode: 403}); item.Status != serviceRestricted {
+		t.Errorf("status = %q, want %q for a refused request", item.Status, serviceRestricted)
+	}
+	if item := chatGptItem(&ProbeResult{Error: probeErrorTimeout}); item.Status != serviceTimeout {
+		t.Errorf("status = %q, want %q without an answer", item.Status, serviceTimeout)
 	}
 }
 
