@@ -449,10 +449,17 @@ jobs:
           if os.environ['IS_FORK'] == 'true' and os.environ['INCLUDE_LINUX'] != 'true':
               builds = [b for b in builds if b['platform'] != 'linux']
           if os.environ['QUICK'] == 'true':
-              builds = [b for b in builds if (b['platform'], b.get('arch')) != ('macos', 'amd64')]
+              # Quick builds ship only the platforms phones and desktops take; macOS
+              # arm64 builds first in fork-macos-arm64, so the matrix leaves it out.
               for build in builds:
                   if build['platform'] == 'android':
                       build['arch'] = 'arm64'
+              quick = {
+                  ('android', 'arm64'),
+                  ('windows', 'amd64'),
+                  ('windows', 'arm64'),
+              }
+              builds = [b for b in builds if (b['platform'], b.get('arch')) in quick]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('matrix=' + json.dumps({'include': builds}) + '\n')
           PYTHON
@@ -621,8 +628,10 @@ jobs:
 
   fork-build:
     name: Fork build
-    if: *build
-    needs: [version, build-matrix]
+    # Waits for the macOS arm64 build so it lands first, but runs whatever the
+    # outcome, keeping a skipped or cancelled macOS job from holding back the rest.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.repository != 'chen08209/FlClash' || startsWith(github.ref, 'refs/tags/v')))) }}
+    needs: [version, build-matrix, fork-macos-arm64]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -631,7 +640,7 @@ jobs:
 
   # GitHub often cancels this job before a runner takes it, so no release waits for it.
   fork-macos-arm64:
-    name: Fork build
+    name: Fork build macOS arm64
     if: (github.event_name == 'workflow_dispatch' && inputs.include_macos_arm64) || (github.event_name == 'push' && (github.repository != 'chen08209/FlClash' || startsWith(github.ref, 'refs/tags/v')))
     needs: version
     runs-on: ${{ matrix.os }}
