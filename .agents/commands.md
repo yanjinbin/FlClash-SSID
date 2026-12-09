@@ -538,9 +538,12 @@ as failed although the release is out. Build the package on an Apple silicon Mac
 which also updates the checksums and the manifest:
 
 ```bash
-FLUTTER_MACOS_ARM64_ONLY=true dart tool/package.dart macos --tag v<version> --env stable --out <dir>
-tool/attach_release.sh ssid-<version>-<build> <dir>
+make release-macos TAG=ssid-<version>-<build>
 ```
+
+`tool/release_macos.sh` refuses uncommitted changes, another commit than the release's, and another Flutter than
+`build.yaml` pins. It builds with the pinned Go, which `go` downloads when missing, and with the CA bundle of
+`tool/fetch_ca.sh`, which CI uses too: the submodule's own bundle is empty. Xcode is whichever one is selected.
 
 ## Verify
 
@@ -591,7 +594,8 @@ builds therefore start cold; branch runs, chiefly `dev`, keep the caches.
 
 - setup-go keys its entry on the `cache-dependency-path` files alone and saves only on a miss, so jobs listing the
   same files share one entry holding the build cache of whichever finished first. `desktop` and `android` each add
-  the file that drives their Core build to get an entry of their own.
+  the file that drives their Core build to get an entry of their own. The Android release build lists the files of
+  `android` to restore the gomobile build from it.
 - setup-gradle writes only on the default branch unless told otherwise, so `android` lets `dev` write as well. Its
   entries are keyed by job, which is one more reason the release build gains nothing from caching.
 

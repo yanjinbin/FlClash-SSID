@@ -8,7 +8,7 @@ SHELL := /bin/bash
 ##> FORM=a,b       package: exe, zip, dmg, deb, rpm, appimage or apk
 ##> DRY=1          package: print artifact names and steps, build nothing
 ##> APP_ENV=name   package: dev, pre (default) or stable
-##> TAG=vX.Y.Z     package: release tag to name the build after
+##> TAG=name       package: vX.Y.Z tag to name the build after; release-macos: fork release to add to
 ##> DEVICE=id      run: flutter device to run on
 ##> KIND=name      release-plan: pre (default) or stable
 
@@ -26,7 +26,7 @@ COMMENT_FILES = $(or $(FILES),$(shell git diff HEAD --name-only --diff-filter=d;
 	rust-check changelog-verify check \
 	core-check core-test \
 	package package-android package-windows package-macos package-linux package-dry manifest \
-	run release-plan clean clean-core
+	run release-plan release-macos clean clean-core
 
 help: ## List every target and variable
 	@awk 'BEGIN { FS = ":.*## " } \
@@ -169,6 +169,9 @@ run: ## Run a safe mode debug build, the only kind allowed on a shared host; DEV
 
 release-plan: ## Print the next release tag and its notes without changing anything; KIND=pre|stable
 	bash tool/release.sh $(KIND) --dry-run
+
+release-macos: ## Build macOS arm64 on this Mac and add it to a published fork release; TAG=ssid-X.Y.Z-N
+	bash tool/release_macos.sh $(TAG)
 
 ##@ Clean
 
