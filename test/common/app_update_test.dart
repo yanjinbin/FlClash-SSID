@@ -73,6 +73,19 @@ void main() {
     );
   });
 
+  test('asks for fork files named by version and build date', () {
+    final asset = selfUpdateAssetFor(Abi.androidArm64, replaceable: false)!;
+
+    expect(
+      updateAssetName('ssid-0.9.5-2026120901', asset),
+      'FlClash-0.9.5-2026120901-android-arm64.apk',
+    );
+    expect(
+      updateChecksumsName('ssid-0.9.5-2026120901'),
+      'FlClash-0.9.5-2026120901-SHA256SUMS',
+    );
+  });
+
   group('releaseChecksum', () {
     const digest =
         'ff6a953c0f5c12e6bdc97b49428b565b64c4a62d85e50081823ba297407529b1';

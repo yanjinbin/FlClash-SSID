@@ -12,8 +12,8 @@ enum ReleaseArch { amd64, arm64, armv7, universal }
 
 enum ReleaseForm { setup, portable }
 
-/// A fork build tags its release with the line and the build, such as
-/// `ssid-0.9.4-2026112401`, while its files are named for the plain version.
+/// A fork build tags its release with the version and build date, such as
+/// `ssid-0.9.4-2026112401`, and names its files the same way.
 final _forkTag = RegExp(r'^ssid-(\d+\.\d+\.\d+)-(\d+)$');
 
 /// GitHub rewrites `+` in asset names, so a rebuild tag such as
@@ -21,7 +21,7 @@ final _forkTag = RegExp(r'^ssid-(\d+\.\d+\.\d+)-(\d+)$');
 String releaseVersionOfTag(String tag) {
   final fork = _forkTag.firstMatch(tag);
   if (fork != null) {
-    return fork.group(1)!;
+    return '${fork.group(1)}-${fork.group(2)}';
   }
   final version = tag.startsWith('v') ? tag.substring(1) : tag;
   return version.replaceAll('+', '.');

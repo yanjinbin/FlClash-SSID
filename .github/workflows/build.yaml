@@ -409,7 +409,7 @@ jobs:
             version="$(sed -n 's/^version: //p' pubspec.yaml)"
             name="${version%%+*}"
             # The packager names artifacts after a v* tag; a fork tag is not one.
-            package_tag="v$name"
+            package_tag="v${version//+/-}"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$package_tag" >> "$GITHUB_OUTPUT"

@@ -129,8 +129,8 @@ void main() {
     expect(releaseVersionOfTag('v0.9.4-rs.1+2'), '0.9.4-rs.1.2');
   });
 
-  test('a fork tag names its files by the plain version', () {
-    expect(releaseVersionOfTag('ssid-0.9.4-2026112401'), '0.9.4');
+  test('a fork tag names its files by version and build date', () {
+    expect(releaseVersionOfTag('ssid-0.9.4-2026112401'), '0.9.4-2026112401');
     expect(appVersionOfTag('ssid-0.9.4-2026112401'), '0.9.4+2026112401');
     expect(appVersionOfTag('v0.9.4'), '0.9.4');
   });
