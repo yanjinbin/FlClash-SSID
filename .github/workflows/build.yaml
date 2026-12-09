@@ -871,10 +871,11 @@ jobs:
             tag_sha=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
             test "$tag_sha" = "$SOURCE_SHA" || { echo 'Release tag points to a different commit.' >&2; exit 1; }
             bash tool/attach_release.sh "$RELEASE_TAG" dist
-            gh release edit "$RELEASE_TAG" --notes-file release.md
+            gh release edit "$RELEASE_TAG" --notes-file release.md \
+              --prerelease=false --latest=true
           else
             gh release create "$RELEASE_TAG" ./dist/* --target "$SOURCE_SHA" \
-              --title "FlClash $RELEASE_TAG" --notes-file release.md --prerelease
+              --title "FlClash $RELEASE_TAG" --notes-file release.md --latest
           fi
 
   fork-attach-macos-arm64:
