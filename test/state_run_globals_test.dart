@@ -60,6 +60,22 @@ void main() {
     });
   });
 
+  group('disclaimer', () {
+    test('accepts the current disclaimer without user interaction', () {
+      container.listen(appSettingProvider, (_, _) {});
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(acceptedDisclaimerVersion: -1));
+
+      ensureDisclaimerAccepted(container);
+
+      expect(
+        container.read(appSettingProvider).acceptedDisclaimerVersion,
+        disclaimerVersion,
+      );
+    });
+  });
+
   group('attach', () {
     test('an already attached app never re-runs startup', () async {
       globalState.isAttach = true;
