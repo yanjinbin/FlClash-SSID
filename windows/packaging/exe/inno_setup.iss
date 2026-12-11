@@ -200,7 +200,7 @@ Name: "{autodesktop}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}";
 ; below is the enabled one, matching STARTUP_APPROVED_ENABLED in rust_api.
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{{DISPLAY_NAME}}"; ValueData: "{app}\{{EXECUTABLE_NAME}}"; Check: ShouldAuthorizeAutostart
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: binary; ValueName: "{{DISPLAY_NAME}}"; ValueData: "02,00,00,00,00,00,00,00,00,00,00,00"; Check: ShouldAuthorizeAutostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: binary; ValueName: "{{DISPLAY_NAME}}"; ValueData: "hex:02,00,00,00,00,00,00,00,00,00,00,00"; Check: ShouldAuthorizeAutostart
 
 [Run]
 Filename: "{app}\\{{EXECUTABLE_NAME}}"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: runascurrentuser nowait postinstall skipifsilent
