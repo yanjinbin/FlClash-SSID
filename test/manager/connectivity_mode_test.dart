@@ -230,7 +230,7 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('a mode picked for the current network applies at once', (
+  testWidgets('a mode picked over the SSID rules survives the next polls', (
     tester,
   ) async {
     await pumpManager(tester, readSsid: () async => 'Home');
@@ -241,15 +241,15 @@ void main() {
     await tester.pump();
     expect(currentMode(), Mode.direct);
 
-    container
-        .read(setupActionProvider.notifier)
-        .setWifiModeRule('Home', Mode.global);
+    container.read(setupActionProvider.notifier).selectMode(Mode.global);
     await tester.pump();
-    expect(currentMode(), Mode.global);
-    expect(container.read(wifiModeSettingProvider).rules['Home'], Mode.global);
-
     await finish(tester);
-    expect(currentMode(), Mode.global, reason: 'the poll reads the same rule');
+
+    expect(currentMode(), Mode.global);
+    expect(container.read(wifiModeSettingProvider).rules, {
+      'Home': Mode.direct,
+      'Office': Mode.global,
+    });
   });
 
   testWidgets('drops live connections when the SSID changes', (tester) async {

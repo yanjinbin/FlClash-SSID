@@ -492,13 +492,12 @@ class SetupAction extends _$SetupAction {
     changeMode(ref.read(wifiModeSettingProvider).fallback);
   }
 
-  /// Writes the rule for the network the user is on and applies it now, so the
-  /// menu answers a click instead of waiting for the next SSID poll. The poll
-  /// reads the same rule, so it then leaves the mode alone.
-  void setWifiModeRule(String ssid, Mode mode) {
+  /// Turns Wi-Fi mode switching off as well, since its next SSID check would
+  /// undo the pick.
+  void selectMode(Mode mode) {
     ref
         .read(wifiModeSettingProvider.notifier)
-        .update((state) => state.copyWith(rules: {...state.rules, ssid: mode}));
+        .update((state) => state.copyWith(enabled: false));
     changeMode(mode);
   }
 

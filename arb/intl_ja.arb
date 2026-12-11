@@ -1018,7 +1018,6 @@
   "allReferencedProxies": "参照されているすべてのプロキシ",
   "allReferencedProxyProviders": "参照されているすべてのプロキシプロバイダー",
   "wifiMode": "Wi-Fi によるモード切替",
-  "wifiModeEnable": "有効にする",
   "wifiModeRules": "SSID モードルール",
   "wifiModeFallback": "既定の送信モード",
   "currentSsid": "現在の Wi-Fi SSID",

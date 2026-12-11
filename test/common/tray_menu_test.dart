@@ -8,6 +8,7 @@ import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
@@ -230,79 +231,82 @@ void main() {
   });
 
   group('Wi-Fi mode', () {
-    List<Map<String, Object?>> itemsOf(Map<String, Object?> item) {
-      return (item['items'] as List).cast<Map<String, Object?>>();
-    }
-
-    Map<String, Object?>? wifiModeItem(TrayContent? content) {
-      final matches = _items(
-        content,
-      ).where((item) => item['label'] == currentAppLocalizations.wifiMode);
-      return matches.isEmpty ? null : matches.first;
-    }
-
-    test('names the network the modes apply to', () async {
-      await update(_trayState(currentSSID: 'Home', wifiModeEnabled: true));
-
-      final item = wifiModeItem(showCall())!;
-      expect(item['type'], TrayItemKind.submenu.name);
-      expect(item['detail'], 'Home');
-
+    List<Object?> checkedLabels() {
       final l10n = currentAppLocalizations;
-      final items = itemsOf(item);
-      expect(
-        items.map((item) => item['label']),
-        containsAll([l10n.wifiModeEnable, ...Mode.values.map((m) => m.label)]),
-      );
-      expect(
-        items.firstWhere(
-          (item) => item['label'] == l10n.wifiModeEnable,
-        )['checked'],
-        isTrue,
-      );
-    });
-
-    test('checks the mode that is running now', () async {
-      await update(
-        _trayState(
-          mode: Mode.direct,
-          currentSSID: 'Home',
-          wifiModeEnabled: true,
-        ),
-      );
-
-      final checked = itemsOf(wifiModeItem(showCall())!)
+      final choices = [...Mode.values.map((mode) => mode.label), l10n.wifiMode];
+      return _items(showCall())
           .where((item) => item['checked'] == true)
           .map((item) => item['label'])
+          .where(choices.contains)
           .toList();
-      expect(checked, [
-        currentAppLocalizations.wifiModeEnable,
-        Mode.direct.label,
-      ]);
+    }
+
+    void select(String label) {
+      final item = _item(showCall(), label);
+      host.emit(TraySignalKind.itemSelected, item['id'] as int);
+    }
+
+    test('is one more choice after the outbound modes', () async {
+      await update(_trayState(currentSSID: 'Home', wifiModeEnabled: true));
+
+      final labels = _labels(showCall());
+      final l10n = currentAppLocalizations;
+      expect(labels.indexOf(l10n.wifiMode), labels.indexOf(l10n.direct) + 1);
+
+      final item = _item(showCall(), l10n.wifiMode);
+      expect(item['detail'], 'Home');
+      expect(item['items'], isEmpty);
     });
 
-    test('waits for a network before offering the modes', () async {
-      await update(_trayState(wifiModeEnabled: true));
+    test('takes the check mark from the mode it runs', () async {
+      await update(_trayState(mode: Mode.direct));
+      expect(checkedLabels(), [Mode.direct.label]);
 
-      final item = wifiModeItem(showCall())!;
-      expect(item['detail'], isNull);
-
-      final modes = itemsOf(
-        item,
-      ).where((item) => Mode.values.any((mode) => mode.label == item['label']));
-      expect(modes, hasLength(Mode.values.length));
-      expect(modes.every((mode) => mode['enabled'] == false), isTrue);
-      expect(modes.every((mode) => mode['checked'] == false), isTrue);
+      await update(_trayState(mode: Mode.direct, wifiModeEnabled: true));
+      expect(checkedLabels(), [currentAppLocalizations.wifiMode]);
     });
 
-    test('is not on the Windows menu', () async {
-      final windowsTray = AppTray.forPlatform(isMacOS: false, isWindows: true);
+    test('turns on from the menu and keeps the SSID rules', () async {
+      const settings = WifiModeSettings(rules: {'Home': Mode.direct});
+      container.read(wifiModeSettingProvider.notifier).value = settings;
+      await update(_trayState(currentSSID: 'Home'));
+
+      select(currentAppLocalizations.wifiMode);
+
+      expect(
+        container.read(wifiModeSettingProvider),
+        settings.copyWith(enabled: true),
+      );
+    });
+
+    test('gives way to a mode picked from the menu', () async {
+      const settings = WifiModeSettings(
+        enabled: true,
+        rules: {'Home': Mode.direct},
+      );
+      container.read(wifiModeSettingProvider.notifier).value = settings;
+      await update(_trayState(currentSSID: 'Home', wifiModeEnabled: true));
+
+      select(Mode.global.label);
+
+      expect(container.read(patchClashConfigProvider).mode, Mode.global);
+      expect(
+        container.read(wifiModeSettingProvider),
+        settings.copyWith(enabled: false),
+      );
+    });
+
+    test('stays off the Windows menu, which checks the running mode', () async {
       await update(
-        _trayState(currentSSID: 'Home', wifiModeEnabled: true),
-        on: windowsTray,
+        _trayState(mode: Mode.direct, wifiModeEnabled: true),
+        on: AppTray.forPlatform(isMacOS: false, isWindows: true),
       );
 
-      expect(wifiModeItem(showCall()), isNull);
+      expect(
+        _labels(showCall()),
+        isNot(contains(currentAppLocalizations.wifiMode)),
+      );
+      expect(checkedLabels(), [Mode.direct.label]);
     });
   });
 
@@ -382,7 +386,7 @@ void main() {
 
     final submenu = _items(
       showCall(),
-    ).firstWhere((item) => item['label'] == 'Proxy');
+    ).firstWhere((item) => item['type'] == 'submenu');
     expect(submenu['label'], 'Proxy');
     final children = (submenu['items'] as List).cast<Map<String, Object?>>();
     expect(children.map((item) => item['label']), contains('A'));
@@ -462,7 +466,7 @@ void main() {
     );
 
     final items = _items(showCall());
-    final index = items.indexWhere((item) => item['label'] == 'Proxy');
+    final index = items.indexWhere((item) => item['type'] == 'submenu');
     expect(items[index + 1]['label'], HotAction.delayTest.label);
     expect(items[index + 1]['detail'], '⌃⇧D');
   });

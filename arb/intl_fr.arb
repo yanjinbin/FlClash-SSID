@@ -1018,7 +1018,6 @@
   "allReferencedProxies": "Tous les proxys référencés",
   "allReferencedProxyProviders": "Tous les fournisseurs de proxys référencés",
   "wifiMode": "Mode selon le Wi-Fi",
-  "wifiModeEnable": "Activer",
   "wifiModeRules": "Règles de mode SSID",
   "wifiModeFallback": "Mode de sortie par défaut",
   "currentSsid": "SSID Wi-Fi actuel",

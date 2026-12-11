@@ -3410,9 +3410,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wifiMode => 'Wi-Fi별 모드 전환';
 
   @override
-  String get wifiModeEnable => '사용';
-
-  @override
   String get wifiModeRules => 'SSID 모드 규칙';
 
   @override

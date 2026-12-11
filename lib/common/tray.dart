@@ -136,6 +136,7 @@ class AppTray implements TrayPort {
     final systemAction = read(systemActionProvider.notifier);
     final setupAction = read(setupActionProvider.notifier);
     final appLocalizations = currentAppLocalizations;
+    final wifiMode = isMacOS && trayState.wifiModeEnabled;
     String? shortcut(HotAction action) => _shortcut(trayState, action);
     final showItem = TrayMenuAction(
       label: appLocalizations.show,
@@ -178,17 +179,25 @@ class AppTray implements TrayPort {
       for (final mode in Mode.values)
         TrayMenuCheckbox(
           label: mode.label,
-          checked: mode == trayState.mode,
+          checked: !wifiMode && mode == trayState.mode,
           detail: shortcut(switch (mode) {
             Mode.rule => HotAction.ruleMode,
             Mode.global => HotAction.globalMode,
             Mode.direct => HotAction.directMode,
           }),
           onSelected: () {
-            setupAction.changeMode(mode);
+            isMacOS
+                ? setupAction.selectMode(mode)
+                : setupAction.changeMode(mode);
           },
         ),
-      if (isMacOS) _buildWifiModeMenu(trayState: trayState, read: read),
+      if (isMacOS)
+        TrayMenuCheckbox(
+          label: appLocalizations.wifiMode,
+          checked: wifiMode,
+          detail: trayState.currentSSID,
+          onSelected: () => setupAction.setWifiModeEnabled(true),
+        ),
       const TrayMenuSeparator(),
       if (isMacOS) ..._buildGroupMenu(trayState: trayState, read: read),
       if (trayState.isStart) ...[
@@ -219,39 +228,6 @@ class AppTray implements TrayPort {
       const TrayMenuSeparator(),
       exitItem,
     ];
-  }
-
-  /// Shares the Wi-Fi mode card's per-SSID rules, scoped to the current network.
-  TrayMenuSubmenu _buildWifiModeMenu({
-    required TrayState trayState,
-    required ProviderReader read,
-  }) {
-    final appLocalizations = currentAppLocalizations;
-    final setupAction = read(setupActionProvider.notifier);
-    final ssid = trayState.currentSSID;
-    final enabled = trayState.wifiModeEnabled;
-    final applies = enabled && ssid != null;
-    return TrayMenuSubmenu(
-      label: appLocalizations.wifiMode,
-      detail: ssid,
-      items: [
-        TrayMenuCheckbox(
-          label: appLocalizations.wifiModeEnable,
-          checked: enabled,
-          onSelected: () => setupAction.setWifiModeEnabled(!enabled),
-        ),
-        const TrayMenuSeparator(),
-        for (final mode in Mode.values)
-          TrayMenuCheckbox(
-            label: mode.label,
-            checked: applies && mode == trayState.mode,
-            enabled: applies,
-            onSelected: ssid == null
-                ? null
-                : () => setupAction.setWifiModeRule(ssid, mode),
-          ),
-      ],
-    );
   }
 
   String? _shortcut(TrayState trayState, HotAction action) {
