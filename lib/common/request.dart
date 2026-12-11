@@ -116,7 +116,7 @@ class Request {
       appVersionOfTag(release['tag_name'] as String),
     );
     final info = globalState.packageInfo;
-    final build = int.tryParse(info.buildNumber);
+    final build = installedBuildNumber(info.buildNumber);
     final installed = ReleaseVersion.tryParse(
       build == null ? info.version : '${info.version}+$build',
     );

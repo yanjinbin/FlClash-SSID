@@ -62,6 +62,13 @@ Future<bool> Function(Uri uri) launchReleasePage = launchUrl;
 const appReleaseLine = ReleaseLine.dev;
 
 const _builtReleaseTag = String.fromEnvironment('RELEASE_TAG');
+const _builtBuildNumber = String.fromEnvironment('BUILD_NUMBER');
+
+/// A split APK adds its ABI to the build number the package reports.
+int? installedBuildNumber(
+  String packageBuild, {
+  String builtNumber = _builtBuildNumber,
+}) => int.tryParse(builtNumber) ?? int.tryParse(packageBuild);
 
 /// A prerelease build carries only `X.Y.Z` as its version name, so the tag
 /// tool/package.dart writes into env.json is what tells it apart.

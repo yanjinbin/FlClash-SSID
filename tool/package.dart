@@ -154,8 +154,12 @@ List<String> flutterBuildArguments(
 
 /// The app compares a prerelease by its tag, since its version name is only
 /// `X.Y.Z`; see installedReleaseVersion in lib/common/app_update.dart.
-Map<String, String> buildDefines({required String env, String? tag}) {
-  return {'APP_ENV': env, 'RELEASE_TAG': ?tag};
+Map<String, String> buildDefines({
+  required String env,
+  required String buildNumber,
+  String? tag,
+}) {
+  return {'APP_ENV': env, 'BUILD_NUMBER': buildNumber, 'RELEASE_TAG': ?tag};
 }
 
 List<Step> planBuild(
@@ -165,7 +169,11 @@ List<Step> planBuild(
   required List<ReleaseArch> androidArches,
   required bool verbose,
 }) {
-  final defines = buildDefines(env: env, tag: tag);
+  final defines = buildDefines(
+    env: env,
+    buildNumber: context.buildNumber,
+    tag: tag,
+  );
   final steps = <Step>[
     Task('write env.json with ${jsonEncode(defines)}', () async {
       File(context.path('env.json')).writeAsStringSync(jsonEncode(defines));

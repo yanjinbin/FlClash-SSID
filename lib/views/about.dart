@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/release_asset.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -227,7 +228,7 @@ class _SkippedVersionItem extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     return ListItem(
       title: Text(appLocalizations.skippedVersion),
-      subtitle: Text(version),
+      subtitle: Text(releaseLabelOfTag(version)),
       trailing: DetailButton(
         glyph: AppGlyphs.reset,
         tooltip: appLocalizations.resumeUpdateReminder,

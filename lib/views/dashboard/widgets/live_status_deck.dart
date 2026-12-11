@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/release_asset.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -1196,7 +1197,7 @@ class _DownloadHero extends StatelessWidget {
                       ),
                 ),
                 Text(
-                  download.tag,
+                  releaseLabelOfTag(download.tag),
                   style: AppTextStyle.caption1
                       .of(context)
                       .copyWith(
@@ -1362,7 +1363,7 @@ class _ReadyHero extends StatelessWidget {
               color: colorScheme.onSuccessContainer,
             ),
             _HeroChip(
-              tag.replaceFirst(RegExp('^v'), ''),
+              releaseLabelOfTag(tag).replaceFirst(RegExp('^v'), ''),
               color: colorScheme.success,
               emphasized: true,
             ),

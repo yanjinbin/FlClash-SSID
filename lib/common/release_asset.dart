@@ -40,6 +40,9 @@ String appVersionOfTag(String tag) {
 /// Whether [tag] is a fork release tag, which has no upstream release line.
 bool isForkTag(String tag) => _forkTag.hasMatch(tag);
 
+String releaseLabelOfTag(String tag) =>
+    isForkTag(tag) ? 'v${releaseVersionOfTag(tag)}' : tag;
+
 /// File names carry no line, so an rs version says so in its first
 /// prerelease identifier, as an rs tag such as `v0.9.4-rs.1` does.
 bool isRsReleaseVersion(String version) {

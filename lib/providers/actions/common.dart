@@ -128,7 +128,7 @@ class CommonAction extends _$CommonAction {
   TextSpan _releaseSpan(BuildContext context, String tagName, String? body) {
     final version = parseReleaseChangelog(body);
     return TextSpan(
-      text: '$tagName \n',
+      text: '${releaseLabelOfTag(tagName)} \n',
       style: AppTextStyle.title2.of(context),
       children: version == null
           ? [

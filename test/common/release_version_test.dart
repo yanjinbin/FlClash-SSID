@@ -124,7 +124,22 @@ void main() {
     });
   });
 
+  test('a split APK compares by the build number it was built with', () {
+    expect(
+      installedBuildNumber('2026123119', builtNumber: '2026121119'),
+      2026121119,
+    );
+    expect(installedBuildNumber('2026121119', builtNumber: ''), 2026121119);
+  });
+
   group('installedVersionLabel', () {
+    test('names a fork build as its release does', () {
+      expect(
+        installedVersionLabel('0.9.5', builtTag: 'v0.9.5-2026121119'),
+        'v0.9.5-2026121119',
+      );
+    });
+
     test('names a prerelease by the tag it was built from', () {
       expect(
         installedVersionLabel('1.2.0', builtTag: 'v1.2.0-pre.3+1'),

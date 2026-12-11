@@ -133,6 +133,8 @@ void main() {
     expect(releaseVersionOfTag('ssid-0.9.4-2026112401'), '0.9.4-2026112401');
     expect(appVersionOfTag('ssid-0.9.4-2026112401'), '0.9.4+2026112401');
     expect(appVersionOfTag('v0.9.4'), '0.9.4');
+    expect(releaseLabelOfTag('ssid-0.9.4-2026112401'), 'v0.9.4-2026112401');
+    expect(releaseLabelOfTag('v0.9.4-pre.2+1'), 'v0.9.4-pre.2+1');
   });
 
   test('an rs version starts its prerelease with rs', () {
