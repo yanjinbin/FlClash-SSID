@@ -441,6 +441,23 @@ void main() {
         expect(await upgrade(7), contains(DashboardWidget.intranetIp));
       });
 
+      test('stops sorting proxies by delay once', () async {
+        Future<ProxiesSortType> upgrade(int from, String sortType) async {
+          final store = _FakeMigrationStore(
+            configMap: _createConfigMap()
+              ..['proxiesStyleProps'] = {'sortType': sortType},
+            version: Migration.currentVersion,
+            upgradeVersion: from,
+          );
+          final config = await Migration(store: store).run();
+          return config.proxiesStyleProps.sortType;
+        }
+
+        expect(await upgrade(7, 'delay'), ProxiesSortType.none);
+        expect(await upgrade(7, 'name'), ProxiesSortType.name);
+        expect(await upgrade(8, 'delay'), ProxiesSortType.delay);
+      });
+
       test('a new install only records it', () async {
         final store = _FakeMigrationStore(
           configMap: null,

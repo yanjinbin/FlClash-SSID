@@ -922,7 +922,7 @@ void main() {
     test('default values', () {
       const props = ProxiesStyleProps();
       expect(props.type, ProxiesType.list);
-      expect(props.sortType, ProxiesSortType.delay);
+      expect(props.sortType, ProxiesSortType.none);
       expect(props.showFinalOutbound, isTrue);
       expect(props.layout, ProxiesLayout.standard);
     });
