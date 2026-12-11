@@ -13,6 +13,7 @@ import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
+import 'package:fl_clash/views/profiles/add.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,6 +95,12 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         : isStart
         ? (appLocalizations.running, DashboardChipTone.ok)
         : (appLocalizations.notRunning, DashboardChipTone.idle);
+    Widget startToggle(VoidCallback? onAddProfile) => _StartToggle(
+      size: metrics.buttonSize,
+      onAddProfile: onAddProfile,
+      running: isStart,
+      suspended: suspended,
+    );
     return TweenAnimationBuilder<double>(
       tween: Tween(end: rootAccess ? 1 : 0),
       duration: context.motionDuration(commonDuration),
@@ -200,12 +207,9 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                 SizedBox(
                   width: metrics.buttonSlot,
                   child: Center(
-                    child: _StartToggle(
-                      size: metrics.buttonSize,
-                      enabled: hasProfile,
-                      running: isStart,
-                      suspended: suspended,
-                    ),
+                    child: hasProfile
+                        ? startToggle(null)
+                        : AddProfileMenu(builder: startToggle),
                   ),
                 ),
               ],
@@ -701,16 +705,17 @@ double _morphTurn(double progress) => progress * 2 * math.pi / 9;
 
 /// A circle with a play glyph while stopped that grows the cookie-9 of a
 /// running tunnel, the way the M3 Expressive loader morphs between shapes.
+/// Without a profile it looks off and asks for one instead.
 class _StartToggle extends ConsumerStatefulWidget {
   const _StartToggle({
     required this.size,
-    required this.enabled,
+    required this.onAddProfile,
     required this.running,
     required this.suspended,
   });
 
   final double size;
-  final bool enabled;
+  final VoidCallback? onAddProfile;
   final bool running;
   final bool suspended;
 
@@ -736,9 +741,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
 
   /// The M3 state layer, painted inside the shape: the card's decoration
   /// covers the button, so ink on the card would never show.
-  double get _overlay => !widget.enabled
-      ? 0
-      : _focused
+  double get _overlay => _focused
       ? 0.1
       : _hovered
       ? 0.08
@@ -769,12 +772,15 @@ class _StartToggleState extends ConsumerState<_StartToggle>
     final appLocalizations = context.appLocalizations;
     final glass = LiquidGlassScope.of(context);
     final size = widget.size;
-    final enabled = widget.enabled;
-    final fill = enabled
+    final onAddProfile = widget.onAddProfile;
+    final ready = onAddProfile == null;
+    final fill = ready
         ? colorScheme.primary
         : DashboardColors.of(context).tone2;
-    final ink = enabled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
-    final tooltip = widget.suspended
+    final ink = ready ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
+    final tooltip = !ready
+        ? appLocalizations.addProfile
+        : widget.suspended
         ? appLocalizations.suspended
         : widget.running
         ? appLocalizations.stop
@@ -784,15 +790,14 @@ class _StartToggleState extends ConsumerState<_StartToggle>
       message: tooltip,
       child: Semantics(
         button: true,
-        enabled: enabled,
+        enabled: true,
         label: tooltip,
         child: PressRegion(
-          onTap: enabled ? _toggle : null,
+          onTap: onAddProfile ?? _toggle,
           onHover: (value) => setState(() => _hovered = value),
           onPressedChanged: (value) => setState(() => _pressed = value),
           onFocusChange: (value) => setState(() => _focused = value),
           child: ElasticPress(
-            enabled: enabled,
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: _overlay),
               duration: stateDuration,
@@ -808,7 +813,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                     painter: _MorphPainter(
                       progress: progress,
                       color: glass ? null : color,
-                      shadow: enabled
+                      shadow: ready
                           ? colorScheme.primary.withValues(alpha: 0.3)
                           : Colors.transparent,
                       ring: _focused

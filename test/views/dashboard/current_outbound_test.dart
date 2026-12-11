@@ -643,13 +643,23 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('is off without a profile', (tester) async {
+    testWidgets('offers to add a profile when there is none', (tester) async {
       container = containerWith(profiles: const []);
-      await pumpCard(tester, density: DashboardDensity.mobile);
+      await pumpCard(tester);
+      final action =
+          container.read(setupActionProvider.notifier) as _RecordingSetupAction;
+      final context = tester.element(find.byType(CurrentOutboundCard));
+      expect(
+        find.byTooltip(context.appLocalizations.addProfile),
+        findsOneWidget,
+      );
 
-      final toggle = tester.widget<PressRegion>(startButton());
-      expect(toggle.onTap, isNull);
-      expect(tester.takeException(), isNull);
+      await tester.tap(startButton());
+      await tester.pumpAndSettle();
+
+      expect(find.text(context.appLocalizations.qrcode), findsOneWidget);
+      expect(action.requests, isEmpty);
+      expect(container.read(isStartProvider), isFalse);
     });
   });
 }
