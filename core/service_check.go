@@ -266,11 +266,12 @@ func itemFrom(result *ProbeResult) ServiceCheckItem {
 
 func statusFromCode(code int) string {
 	switch {
-	case code >= 200 && code < 300:
+	case code >= 200 && code < 300,
+		// A rate limit falls on the exit address, not on the service.
+		code == http.StatusTooManyRequests:
 		return serviceAvailable
 	case code == http.StatusUnauthorized,
 		code == http.StatusForbidden,
-		code == http.StatusTooManyRequests,
 		code == http.StatusUnavailableForLegalReasons:
 		return serviceRestricted
 	default:
