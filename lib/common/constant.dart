@@ -111,7 +111,7 @@ const maxConcurrentIconLoads = 8;
 const appIconExtent = 52.0;
 
 const renderThrottleDuration = Duration(milliseconds: 300);
-const defaultUpdateDuration = Duration(days: 1);
+const defaultUpdateDuration = Duration(days: 3);
 
 const updateCheckIntervalOptions = [1, 3, 7, 14, 30];
 
