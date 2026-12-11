@@ -136,7 +136,6 @@ class AppTray implements TrayPort {
     final systemAction = read(systemActionProvider.notifier);
     final setupAction = read(setupActionProvider.notifier);
     final appLocalizations = currentAppLocalizations;
-    final wifiMode = isMacOS && trayState.wifiModeEnabled;
     String? shortcut(HotAction action) => _shortcut(trayState, action);
     final showItem = TrayMenuAction(
       label: appLocalizations.show,
@@ -179,7 +178,7 @@ class AppTray implements TrayPort {
       for (final mode in Mode.values)
         TrayMenuCheckbox(
           label: mode.label,
-          checked: !wifiMode && mode == trayState.mode,
+          checked: mode == trayState.mode,
           detail: shortcut(switch (mode) {
             Mode.rule => HotAction.ruleMode,
             Mode.global => HotAction.globalMode,
@@ -191,13 +190,16 @@ class AppTray implements TrayPort {
                 : setupAction.changeMode(mode);
           },
         ),
-      if (isMacOS)
+      if (isMacOS) ...[
+        const TrayMenuSeparator(),
         TrayMenuCheckbox(
           label: appLocalizations.wifiMode,
-          checked: wifiMode,
+          checked: trayState.wifiModeEnabled,
           detail: trayState.currentSSID,
-          onSelected: () => setupAction.setWifiModeEnabled(true),
+          onSelected: () =>
+              setupAction.setWifiModeEnabled(!trayState.wifiModeEnabled),
         ),
+      ],
       const TrayMenuSeparator(),
       if (isMacOS) ..._buildGroupMenu(trayState: trayState, read: read),
       if (trayState.isStart) ...[

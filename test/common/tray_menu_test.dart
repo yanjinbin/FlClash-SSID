@@ -246,37 +246,46 @@ void main() {
       host.emit(TraySignalKind.itemSelected, item['id'] as int);
     }
 
-    test('is one more choice after the outbound modes', () async {
+    test('is a switch set apart from the outbound modes', () async {
       await update(_trayState(currentSSID: 'Home', wifiModeEnabled: true));
 
-      final labels = _labels(showCall());
+      final items = _items(showCall());
       final l10n = currentAppLocalizations;
-      expect(labels.indexOf(l10n.wifiMode), labels.indexOf(l10n.direct) + 1);
+      final index = items.indexWhere((item) => item['label'] == l10n.wifiMode);
+      expect(items[index - 1]['type'], TrayItemKind.separator.name);
+      expect(items[index - 2]['label'], l10n.direct);
 
       final item = _item(showCall(), l10n.wifiMode);
       expect(item['detail'], 'Home');
       expect(item['items'], isEmpty);
     });
 
-    test('takes the check mark from the mode it runs', () async {
+    test('leaves the check mark on the mode it runs', () async {
       await update(_trayState(mode: Mode.direct));
       expect(checkedLabels(), [Mode.direct.label]);
 
       await update(_trayState(mode: Mode.direct, wifiModeEnabled: true));
-      expect(checkedLabels(), [currentAppLocalizations.wifiMode]);
+      expect(checkedLabels(), [
+        Mode.direct.label,
+        currentAppLocalizations.wifiMode,
+      ]);
     });
 
-    test('turns on from the menu and keeps the SSID rules', () async {
+    test('turns on and off from the menu and keeps the SSID rules', () async {
       const settings = WifiModeSettings(rules: {'Home': Mode.direct});
       container.read(wifiModeSettingProvider.notifier).value = settings;
-      await update(_trayState(currentSSID: 'Home'));
 
-      select(currentAppLocalizations.wifiMode);
+      for (final enabled in [true, false]) {
+        await update(
+          _trayState(currentSSID: 'Home', wifiModeEnabled: !enabled),
+        );
+        select(currentAppLocalizations.wifiMode);
 
-      expect(
-        container.read(wifiModeSettingProvider),
-        settings.copyWith(enabled: true),
-      );
+        expect(
+          container.read(wifiModeSettingProvider),
+          settings.copyWith(enabled: enabled),
+        );
+      }
     });
 
     test('gives way to a mode picked from the menu', () async {
