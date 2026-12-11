@@ -79,68 +79,6 @@ abstract class _$ServiceStatus
   }
 }
 
-/// How many of [enabledServiceTargets] the dashboard card has room for, which
-/// its sheet marks as shown there.
-
-@ProviderFor(ShownServiceCount)
-final shownServiceCountProvider = ShownServiceCountProvider._();
-
-/// How many of [enabledServiceTargets] the dashboard card has room for, which
-/// its sheet marks as shown there.
-final class ShownServiceCountProvider
-    extends $NotifierProvider<ShownServiceCount, int> {
-  /// How many of [enabledServiceTargets] the dashboard card has room for, which
-  /// its sheet marks as shown there.
-  ShownServiceCountProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'shownServiceCountProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$shownServiceCountHash();
-
-  @$internal
-  @override
-  ShownServiceCount create() => ShownServiceCount();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(int value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
-    );
-  }
-}
-
-String _$shownServiceCountHash() => r'5ed23369fc7ba6ce8d809f06ff026cdbe60f5233';
-
-/// How many of [enabledServiceTargets] the dashboard card has room for, which
-/// its sheet marks as shown there.
-
-abstract class _$ShownServiceCount extends $Notifier<int> {
-  int build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<int, int>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<int, int>,
-              int,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 @ProviderFor(serviceTargets)
 final serviceTargetsProvider = ServiceTargetsProvider._();
 

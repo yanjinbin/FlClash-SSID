@@ -224,7 +224,7 @@ void main() {
     ]);
     await pumpEditor(tester, size: const Size(412, 700));
     final position = positionOf(tester);
-    position.jumpTo(position.maxScrollExtent - 330);
+    position.jumpTo(position.maxScrollExtent - 382);
     await tester.pump();
     final before = position.pixels;
     final speed = find.byType(NetworkSpeedCard);

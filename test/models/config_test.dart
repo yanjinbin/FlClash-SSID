@@ -438,7 +438,7 @@ void main() {
   group('NetworkProps JSON round-trip', () {
     test('default values', () {
       const props = NetworkProps();
-      expect(props.systemProxy, true);
+      expect(props.systemProxy, false);
       expect(props.bypassDomain, defaultBypassDomain);
       expect(props.bypassPrivateRoute, true);
       expect(props.appendSystemDns, false);
@@ -616,6 +616,7 @@ void main() {
       expect(config.mixedPort, defaultMixedPort);
       expect(config.allowLan, false);
       expect(config.mode, Mode.rule);
+      expect(config.tun.enable, true);
       expect(config.externalController, ExternalControllerStatus.close);
       expect(config.geodataLoader, GeodataLoader.memconservative);
       expect(config.interfaceNameMode, InterfaceNameMode.clear);
@@ -1148,7 +1149,7 @@ void main() {
       const config = Config(themeProps: ThemeProps());
       final restored = roundTrip(() => config.toJson(), Config.fromJson);
       expect(restored.currentProfileId, null);
-      expect(restored.networkProps.systemProxy, true);
+      expect(restored.networkProps.systemProxy, false);
       expect(restored.vpnProps.enable, true);
       expect(restored.hotKeyActions, isEmpty);
     });
@@ -1238,12 +1239,16 @@ void main() {
       expect(props.hideIp, true);
     });
 
-    test('shows every dashboard card but the system proxy by default', () {
+    test('hides the proxy switches and the intranet card by default', () {
       expect(
         defaultDashboardWidgets,
         unorderedEquals(
           DashboardWidget.values.where(
-            (widget) => widget != DashboardWidget.systemProxy,
+            (widget) => !const {
+              DashboardWidget.systemProxy,
+              DashboardWidget.allowLan,
+              DashboardWidget.intranetIp,
+            }.contains(widget),
           ),
         ),
       );

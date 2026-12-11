@@ -41,6 +41,14 @@ enum ServiceTarget {
   }
 }
 
+/// What the dashboard card shows, whatever the service list turns off.
+const dashboardServices = [
+  ServiceTarget.gemini,
+  ServiceTarget.claude,
+  ServiceTarget.chatgpt,
+  ServiceTarget.youtube,
+];
+
 enum ServiceProbeStatus {
   available('available'),
   unavailable('unavailable'),

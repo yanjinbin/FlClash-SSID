@@ -142,9 +142,8 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.outboundMode,
   DashboardWidget.vpnButton,
   DashboardWidget.tun,
-  DashboardWidget.wifiMode,
-  DashboardWidget.intranetIp,
   DashboardWidget.serviceStatus,
+  DashboardWidget.wifiMode,
   DashboardWidget.profiles,
   DashboardWidget.proxyGroups,
   DashboardWidget.connectionStats,
@@ -424,7 +423,7 @@ extension AuthenticationPropsExt on AuthenticationProps {
 @freezed
 abstract class NetworkProps with _$NetworkProps {
   const factory NetworkProps({
-    @Default(true) bool systemProxy,
+    @Default(false) bool systemProxy,
     @Default(defaultBypassDomain) List<String> bypassDomain,
     @Default(false) bool pacMode,
     @Default(defaultPacScript) String pacScript,

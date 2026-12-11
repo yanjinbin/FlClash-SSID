@@ -91,7 +91,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 6;
+  static const upgradeVersion = 7;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -100,6 +100,7 @@ class Migration {
     4: _turnOffSidebarBlur,
     5: _showAllDashboardWidgets,
     6: _fixFormerDefaultHosts,
+    7: _hideIntranetIp,
   };
 
   Future<Config> run() async {
@@ -290,6 +291,16 @@ List<String> _replacing(List<String> hosts, Map<String, List<String>> former) {
       },
   ];
 }
+
+// The card is off by default now; its LAN switch became a card of its own.
+Config _hideIntranetIp(Config config) => config.copyWith(
+  appSettingProps: config.appSettingProps.copyWith(
+    dashboardWidgets: [
+      for (final widget in config.appSettingProps.dashboardWidgets)
+        if (widget != DashboardWidget.intranetIp) widget,
+    ],
+  ),
+);
 
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;

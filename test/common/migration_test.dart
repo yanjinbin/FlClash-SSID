@@ -420,6 +420,27 @@ void main() {
         ]);
       });
 
+      test('hides the intranet card once', () async {
+        Future<List<DashboardWidget>> upgrade(int from) async {
+          final store = _FakeMigrationStore(
+            configMap: _createConfigMap()
+              ..['appSettingProps'] = {
+                'dashboardWidgets': ['currentOutbound', 'intranetIp', 'tun'],
+              },
+            version: Migration.currentVersion,
+            upgradeVersion: from,
+          );
+          final config = await Migration(store: store).run();
+          return config.appSettingProps.dashboardWidgets;
+        }
+
+        expect(await upgrade(6), [
+          DashboardWidget.currentOutbound,
+          DashboardWidget.tun,
+        ]);
+        expect(await upgrade(7), contains(DashboardWidget.intranetIp));
+      });
+
       test('a new install only records it', () async {
         final store = _FakeMigrationStore(
           configMap: null,

@@ -45,7 +45,7 @@ _RowMetrics _tileMetricsOf(DashboardDensity density) => density.isCompact
         subtitle: true,
       );
 
-enum TakeoverSwitch { systemProxy, tun }
+enum TakeoverSwitch { systemProxy, tun, allowLan }
 
 class _TakeoverRow extends ConsumerWidget {
   const _TakeoverRow({
@@ -63,29 +63,44 @@ class _TakeoverRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final systemProxy = kind == TakeoverSwitch.systemProxy;
     final title = _titleOf(context, kind);
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
+    final config = patchClashConfigProvider;
+    final value = switch (kind) {
+      TakeoverSwitch.systemProxy => ref.watch(
+        networkSettingProvider.select((state) => state.systemProxy),
+      ),
+      TakeoverSwitch.tun => ref.watch(
+        config.select((state) => state.tun.enable),
+      ),
+      TakeoverSwitch.allowLan => ref.watch(
+        config.select((state) => state.allowLan),
+      ),
+    };
+    final on = kind == TakeoverSwitch.tun
+        ? appLocalizations.enabled
+        : appLocalizations.portValue(
+            ref.watch(config.select((state) => state.mixedPort)),
           );
-    final on = systemProxy
-        ? appLocalizations.portValue(
-            ref.watch(
-              patchClashConfigProvider.select((state) => state.mixedPort),
-            ),
-          )
-        : appLocalizations.enabled;
-    void change(bool value) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: value))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: value));
+    void change(bool value) => switch (kind) {
+      TakeoverSwitch.systemProxy =>
+        ref
+            .read(networkSettingProvider.notifier)
+            .update((state) => state.copyWith(systemProxy: value)),
+      TakeoverSwitch.tun =>
+        ref
+            .read(config.notifier)
+            .update((state) => state.copyWith.tun(enable: value)),
+      TakeoverSwitch.allowLan =>
+        ref
+            .read(config.notifier)
+            .update((state) => state.copyWith(allowLan: value)),
+    };
     return DashboardSwitchRow(
-      glyph: systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn,
+      glyph: switch (kind) {
+        TakeoverSwitch.systemProxy => AppGlyphs.shuffle,
+        TakeoverSwitch.tun => AppGlyphs.vpn,
+        TakeoverSwitch.allowLan => AppGlyphs.devices,
+      },
       title: title,
       subtitle: metrics.subtitle
           ? value
@@ -109,6 +124,7 @@ class _TakeoverRow extends ConsumerWidget {
 String _titleOf(BuildContext context, TakeoverSwitch kind) => switch (kind) {
   TakeoverSwitch.systemProxy => context.appLocalizations.systemProxy,
   TakeoverSwitch.tun => context.appLocalizations.tun,
+  TakeoverSwitch.allowLan => context.appLocalizations.allowLan,
 };
 
 /// One switch as a card of its own, in the narrow window's card list.
@@ -154,6 +170,14 @@ class TunCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const _TakeoverCard(TakeoverSwitch.tun);
+}
+
+class AllowLanCard extends StatelessWidget {
+  const AllowLanCard({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const _TakeoverCard(TakeoverSwitch.allowLan);
 }
 
 /// One switch as a card of its own, in the desktop's control row.

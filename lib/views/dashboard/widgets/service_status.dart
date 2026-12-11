@@ -11,7 +11,6 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -76,6 +75,24 @@ Color _statusColor(BuildContext context, ServiceProbeStatus status) {
   return (localizations.servicePending, idle);
 }
 
+/// A null glyph leaves a plain dot, for a check still running.
+typedef _Mark = ({Glyph? glyph, Color color, Color ink});
+
+_Mark _markOf(BuildContext context, ServiceProbeStatus status) {
+  final colorScheme = context.colorScheme;
+  final color = _statusColor(context, status);
+  if (status == ServiceProbeStatus.available) {
+    return (glyph: AppGlyphs.check, color: color, ink: colorScheme.onSuccess);
+  }
+  return (
+    glyph: AppGlyphs.close,
+    color: color,
+    ink: color == colorScheme.error
+        ? colorScheme.onError
+        : colorScheme.onWarning,
+  );
+}
+
 class _ServiceView {
   _ServiceView(this.target, ProbeEntry<ServiceCheck> entry)
     : phase = entry.phase,
@@ -106,11 +123,49 @@ class _ServiceView {
     null => _statusOf(context, null, phase),
   };
 
-  Color? dotOf(BuildContext context) => switch (check) {
-    final check? => _statusColor(context, check.status),
-    null when phase == ProbePhase.failed => context.colorScheme.error,
+  _Mark? markOf(BuildContext context) => switch (check) {
+    final check? => _markOf(context, check.status),
+    null when phase == ProbePhase.failed => _markOf(
+      context,
+      ServiceProbeStatus.failed,
+    ),
     null => null,
   };
+}
+
+const _cellMinWidth = 150.0;
+const _headerGap = 12.0;
+
+double _cellHeightOf(DashboardDensity density) => switch (density) {
+  DashboardDensity.standard => 46,
+  DashboardDensity.compact => 40,
+  DashboardDensity.mobile => 44,
+};
+
+double _cellGapOf(DashboardDensity density) => density.isCompact ? 6 : 8;
+
+/// The columns and height of a desktop card [width] wide.
+({int columns, double height}) serviceStatusCardLayout({
+  required double width,
+  required DashboardDensity density,
+  required double scale,
+}) {
+  final padding = dashboardCardPadding(density);
+  final gap = _cellGapOf(density);
+  final fit = max(
+    1,
+    (width - padding.horizontal + gap) ~/ (_cellMinWidth * scale + gap),
+  );
+  final rows = (dashboardServices.length / fit).ceil();
+  return (
+    columns: (dashboardServices.length / rows).ceil(),
+    height:
+        padding.vertical +
+        DashboardCardHeader.height * scale +
+        _headerGap +
+        rows * _cellHeightOf(density) * scale +
+        (rows - 1) * gap,
+  );
 }
 
 class ServiceStatusCard extends ConsumerStatefulWidget {
@@ -124,44 +179,18 @@ class ServiceStatusCard extends ConsumerStatefulWidget {
 
 class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
   late final ServiceStatus _services;
-  Set<ServiceTarget> _shown = const {};
-  Set<ServiceTarget> _watched = const {};
-  int? _shownCount;
-  var _syncScheduled = false;
 
   @override
   void initState() {
     super.initState();
     _services = ref.read(serviceStatusProvider.notifier);
+    dashboardServices.forEach(_services.watch);
   }
 
   @override
   void dispose() {
-    for (final target in _watched) {
-      _services.unwatch(target);
-    }
+    dashboardServices.forEach(_services.unwatch);
     super.dispose();
-  }
-
-  void _syncShown(Set<ServiceTarget> shown, int count) {
-    if (setEquals(shown, _shown) && count == _shownCount) return;
-    _shown = shown;
-    _shownCount = count;
-    if (_syncScheduled) return;
-    _syncScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncScheduled = false;
-      if (!mounted) return;
-      ref.read(shownServiceCountProvider.notifier).value = _shownCount!;
-      final shown = _shown;
-      for (final target in shown.difference(_watched)) {
-        _services.watch(target);
-      }
-      for (final target in _watched.difference(shown)) {
-        _services.unwatch(target);
-      }
-      _watched = shown;
-    });
   }
 
   @override
@@ -169,17 +198,10 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
     final density = DashboardDensityScope.of(context);
     final mobile = !density.isDesktop;
     final appLocalizations = context.appLocalizations;
-    // At most four: what the Core checks at once (serviceCheckConcurrency).
-    final shownCount = (mobile ? 1 : 2) * widget.columns;
-    final stacked = widget.columns == 1;
-    final shown = ref
-        .watch(enabledServiceTargetsProvider)
-        .take(shownCount)
-        .toList();
-    _syncShown(shown.toSet(), shownCount);
     final state = ref.watch(serviceStatusProvider);
     final services = [
-      for (final target in shown) _ServiceView(target, state.entryOf(target)),
+      for (final target in dashboardServices)
+        _ServiceView(target, state.entryOf(target)),
     ];
     final problems = services.where((service) => service.abnormal).length;
     final verdict = problems > 0
@@ -198,40 +220,32 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
     final grid = _ServiceGrid(
       services: services,
       columns: widget.columns,
-      fill: !mobile,
-      cellHeight:
-          (mobile
-              ? 44
-              : density.isCompact
-              ? 40
-              : 46) *
-          scale,
-      gap: density.isCompact ? 6 : 8,
+      cellHeight: _cellHeightOf(density) * scale,
+      gap: _cellGapOf(density),
     );
     return DashboardCard(
       semanticLabel: appLocalizations.serviceStatus,
       onTap: mobile ? openSheet : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
+        mainAxisSize: MainAxisSize.min,
         children: [
           DashboardCardHeader(
             glyph: AppGlyphs.radar,
             title: appLocalizations.serviceStatus,
             chevron: mobile,
             trailing: [
-              if (!stacked) ?verdict,
+              ?verdict,
               if (!mobile)
                 Transform.translate(
                   offset: const Offset(8, 0),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (!stacked)
-                        _CheckAllButton(
-                          loading: shown.any(state.isLoading),
-                          onPressed: () => _services.refresh(shown),
-                        ),
+                      _CheckAllButton(
+                        loading: dashboardServices.any(state.isLoading),
+                        onPressed: () => _services.refresh(dashboardServices),
+                      ),
                       DashboardIconButton(
                         glyph: AppGlyphs.chevronForward,
                         tooltip: appLocalizations.serviceStatus,
@@ -242,7 +256,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
                 ),
             ],
           ),
-          if (mobile) const SizedBox(height: 12) else const Spacer(),
+          const SizedBox(height: _headerGap),
           grid,
         ],
       ),
@@ -254,40 +268,17 @@ class _ServiceGrid extends StatelessWidget {
   const _ServiceGrid({
     required this.services,
     required this.columns,
-    required this.fill,
     required this.cellHeight,
     required this.gap,
   });
 
   final List<_ServiceView> services;
   final int columns;
-
-  /// Holds two rows on a fixed-height card, a single row growing into tiles.
-  final bool fill;
   final double cellHeight;
   final double gap;
 
   @override
   Widget build(BuildContext context) {
-    if (fill && services.length <= columns) {
-      return SizedBox(
-        height: cellHeight * 2 + gap,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: gap,
-          children: [
-            for (final service in services)
-              Expanded(
-                child: _ServiceCell(
-                  service: service,
-                  height: cellHeight,
-                  tile: true,
-                ),
-              ),
-          ],
-        ),
-      );
-    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: gap,
@@ -308,21 +299,12 @@ class _ServiceGrid extends StatelessWidget {
 }
 
 class _ServiceCell extends StatelessWidget {
-  const _ServiceCell({
-    required this.service,
-    required this.height,
-    this.tile = false,
-  });
+  const _ServiceCell({required this.service, required this.height});
 
   static const _inset = 7.0;
 
-  // Lines the text up with the 12 a cell keeps clear at its end.
-  static const _tileText = EdgeInsetsDirectional.fromSTEB(5, 0, 5, 3);
-
   final _ServiceView service;
   final double height;
-
-  final bool tile;
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +319,7 @@ class _ServiceCell extends StatelessWidget {
       radius: DashboardCorner.tab - _inset,
       color: DashboardColors.of(context).card,
       ink: context.colorScheme.onSurfaceVariant,
-      dot: service.dotOf(context),
+      mark: service.markOf(context),
     );
     final text = ExcludeSemantics(
       child: service.loading
@@ -356,38 +338,20 @@ class _ServiceCell extends StatelessWidget {
       child: Tooltip(
         message: '${service.target.label}\n$label',
         excludeFromSemantics: true,
-        child: tile
-            ? DashboardBlock(
-                radius: DashboardCorner.tab,
-                padding: const EdgeInsets.all(_inset),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    badge,
-                    Padding(padding: _tileText, child: text),
-                  ],
-                ),
-              )
-            : SizedBox(
-                height: height,
-                child: DashboardBlock(
-                  radius: DashboardCorner.tab,
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    _inset,
-                    0,
-                    12,
-                    0,
-                  ),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      badge,
-                      Expanded(child: text),
-                    ],
-                  ),
-                ),
-              ),
+        child: SizedBox(
+          height: height,
+          child: DashboardBlock(
+            radius: DashboardCorner.tab,
+            padding: const EdgeInsetsDirectional.fromSTEB(_inset, 0, 12, 0),
+            child: Row(
+              spacing: 8,
+              children: [
+                badge,
+                Expanded(child: text),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -520,25 +484,27 @@ class _NoValue extends StatelessWidget {
   }
 }
 
-/// The status dot sits in a notch cleared from the tile rather than on a ring
+/// The status mark sits in a notch cleared from the tile rather than on a ring
 /// painted in the surface colour, which differs between the card and the rows.
 class _ServiceBadge extends StatelessWidget {
   const _ServiceBadge({
     required this.target,
     required this.size,
     this.radius,
-    this.dot,
+    this.mark,
     this.enabled = true,
     this.color,
     this.ink,
   });
 
   static const _glyphShare = 0.56;
+  static const _markShare = 0.42;
+  static const _markOverhang = 3.0;
 
   final ServiceTarget target;
   final double size;
   final double? radius;
-  final Color? dot;
+  final _Mark? mark;
   final bool enabled;
   final Color? color;
   final Color? ink;
@@ -546,13 +512,16 @@ class _ServiceBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    return CustomPaint(
+    final mark = this.mark;
+    final markSize = size * _markShare;
+    final badge = CustomPaint(
       size: Size.square(size),
       painter: _BadgePainter(
         color: color ?? context.raisedSurfaceLevel.colorOf(colorScheme),
         radius: radius ?? AppCorner.fit(size),
-        dot: dot,
-        dotRadius: max(size / 10, 4),
+        dot: mark?.color,
+        dotRadius: markSize / 2,
+        overhang: _markOverhang,
         ring: max(size / 16, 2),
       ),
       child: SizedBox.square(
@@ -574,6 +543,29 @@ class _ServiceBadge extends StatelessWidget {
         ),
       ),
     );
+    final glyph = mark?.glyph;
+    if (glyph == null) return badge;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        badge,
+        Positioned(
+          right: -_markOverhang,
+          bottom: -_markOverhang,
+          child: SizedBox.square(
+            dimension: markSize,
+            child: Center(
+              child: GlyphIcon(
+                glyph,
+                size: markSize - 4,
+                fill: 1,
+                color: mark!.ink,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -583,6 +575,7 @@ class _BadgePainter extends CustomPainter {
     required this.radius,
     required this.dot,
     required this.dotRadius,
+    required this.overhang,
     required this.ring,
   });
 
@@ -590,6 +583,7 @@ class _BadgePainter extends CustomPainter {
   final double radius;
   final Color? dot;
   final double dotRadius;
+  final double overhang;
   final double ring;
 
   @override
@@ -604,7 +598,9 @@ class _BadgePainter extends CustomPainter {
       canvas.drawRSuperellipse(tile, Paint()..color = color);
       return;
     }
-    final center = size.bottomRight(Offset(-dotRadius, -dotRadius));
+    final center = size.bottomRight(
+      Offset(overhang - dotRadius, overhang - dotRadius),
+    );
     final gap = Path()
       ..addOval(Rect.fromCircle(center: center, radius: dotRadius + ring));
     canvas
@@ -625,6 +621,7 @@ class _BadgePainter extends CustomPainter {
       oldDelegate.radius != radius ||
       oldDelegate.dot != dot ||
       oldDelegate.dotRadius != dotRadius ||
+      oldDelegate.overhang != overhang ||
       oldDelegate.ring != ring;
 }
 
@@ -723,8 +720,6 @@ class ServiceManageView extends ConsumerWidget {
       });
     }
 
-    final shown = enabled.take(ref.watch(shownServiceCountProvider)).toSet();
-
     Widget itemAt(int index) {
       final target = targets[index];
       final isEnabled = enabled.contains(target);
@@ -735,7 +730,6 @@ class ServiceManageView extends ConsumerWidget {
         index: index,
         position: ItemPosition.get(index, targets.length),
         enabled: isEnabled,
-        shown: shown.contains(target),
         onChanged: locked ? null : (value) => toggle(target, value),
       );
     }
@@ -775,7 +769,6 @@ class _ServiceManageItem extends StatelessWidget {
     required this.index,
     required this.position,
     required this.enabled,
-    required this.shown,
     required this.onChanged,
   });
 
@@ -783,7 +776,6 @@ class _ServiceManageItem extends StatelessWidget {
   final int index;
   final ItemPosition position;
   final bool enabled;
-  final bool shown;
   final ValueChanged<bool>? onChanged;
 
   @override
@@ -815,7 +807,7 @@ class _ServiceManageItem extends StatelessWidget {
                   ? null
                   : TextStyle(color: context.colorScheme.onSurfaceVariant),
             ),
-            subtitle: shown
+            subtitle: dashboardServices.contains(target)
                 ? Text(context.appLocalizations.serviceShownOnDashboard)
                 : null,
             trailing: Switch(value: enabled, onChanged: onChanged),
@@ -875,9 +867,13 @@ class _ServiceRowState extends ConsumerState<_ServiceRow>
           target: target,
           size: _rowBadgeSize,
           radius: _rowBadgeRadius,
-          dot: loading
-              ? context.colorScheme.onSurfaceVariant
-              : service.dotOf(context),
+          mark: loading
+              ? (
+                  glyph: null,
+                  color: context.colorScheme.onSurfaceVariant,
+                  ink: context.colorScheme.surface,
+                )
+              : service.markOf(context),
         ),
         title: Text(target.label, maxLines: 1, overflow: TextOverflow.ellipsis),
         // A one-line tile is shorter than a two-line one, so the line is always

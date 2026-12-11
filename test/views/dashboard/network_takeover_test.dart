@@ -40,13 +40,19 @@ final _rowCases = <_RowCase>[
     const SystemProxyCard(),
     'System proxy',
     (container) => container.read(networkSettingProvider).systemProxy,
-    initial: true,
   ),
   _RowCase(
     'TUN',
     const TunCard(),
     'TUN',
     (container) => container.read(patchClashConfigProvider).tun.enable,
+    initial: true,
+  ),
+  _RowCase(
+    'LAN proxy',
+    const AllowLanCard(),
+    'Allow LAN',
+    (container) => container.read(patchClashConfigProvider).allowLan,
   ),
   _RowCase(
     'VPN',
@@ -150,20 +156,20 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
 
-    expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
+    expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
     expect(find.byType(LiquidGlass), findsNothing);
   });
 
   testWidgets('a row says what it is set to', (tester) async {
     await pumpCard(tester, _takeoverCards);
 
-    expect(find.text('Port 7890'), findsOneWidget);
+    expect(find.text(currentAppLocalizations.enabled), findsOneWidget);
     expect(find.text(currentAppLocalizations.disabled), findsOneWidget);
 
-    await tester.tap(find.byType(DashboardSwitch).at(1));
+    await tester.tap(find.byType(DashboardSwitch).first);
     await tester.pumpAndSettle();
 
-    expect(find.text(currentAppLocalizations.enabled), findsOneWidget);
+    expect(find.text('Port 7890'), findsOneWidget);
   });
 
   testWidgets('narrow tiles drop their icons together before a title is cut '

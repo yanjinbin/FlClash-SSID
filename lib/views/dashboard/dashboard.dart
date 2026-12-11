@@ -16,10 +16,6 @@ import 'style.dart';
 import 'widget_registry.dart';
 import 'widgets/widgets.dart';
 
-// Narrower columns leave a pair of service cells too tight for a status, so
-// the grid stacks them in one.
-const _servicePairColumnMin = 290.0;
-
 const _maxColumnWidth = 440.0;
 
 class DashboardView extends ConsumerStatefulWidget {
@@ -194,6 +190,7 @@ class _DesktopDashboard extends ConsumerWidget {
         DashboardWidget.outboundMode,
         DashboardWidget.systemProxy,
         DashboardWidget.tun,
+        DashboardWidget.allowLan,
         DashboardWidget.vpnButton,
       ])
         if (shown.contains(widget)) widget,
@@ -202,7 +199,6 @@ class _DesktopDashboard extends ConsumerWidget {
       for (final widget in const [
         DashboardWidget.intranetIp,
         DashboardWidget.profiles,
-        DashboardWidget.serviceStatus,
         DashboardWidget.memoryInfo,
       ])
         if (shown.contains(widget)) widget,
@@ -229,7 +225,7 @@ class _DesktopDashboard extends ConsumerWidget {
           start: base.start + inset,
           end: base.end + inset,
         );
-        final serviceColumns = column >= _servicePairColumnMin * scale ? 2 : 1;
+        final middleSpan = math.max(1, columns ~/ math.max(1, middle.length));
         double span(int count) => column * count + gap * (count - 1);
 
         Widget barrier(Widget child) =>
@@ -279,13 +275,14 @@ class _DesktopDashboard extends ConsumerWidget {
             1,
             const NetworkTakeoverTile(TakeoverSwitch.tun),
           ),
-          DashboardWidget.intranetIp => (1, const IntranetIpCard()),
-          DashboardWidget.profiles => (1, const ProfilesCard()),
-          DashboardWidget.serviceStatus => (
+          DashboardWidget.allowLan => (
             1,
-            ServiceStatusCard(columns: serviceColumns),
+            const NetworkTakeoverTile(TakeoverSwitch.allowLan),
           ),
-          DashboardWidget.memoryInfo => (1, const MemoryInfo()),
+          DashboardWidget.intranetIp => (middleSpan, const IntranetIpCard()),
+          DashboardWidget.profiles => (middleSpan, const ProfilesCard()),
+          DashboardWidget.memoryInfo => (middleSpan, const MemoryInfo()),
+          DashboardWidget.serviceStatus ||
           DashboardWidget.wifiMode ||
           DashboardWidget.connectionStats ||
           DashboardWidget.proxyGroups => throw ArgumentError.value(
@@ -355,20 +352,35 @@ class _DesktopDashboard extends ConsumerWidget {
         final rows = <Widget>[];
         packRows(topHeight, top, rowHeights, rows);
         packRows(controlHeight, control, rowHeights, rows);
-        packRows(middleHeight, middle, rowHeights, rows);
-        if (shown.contains(DashboardWidget.wifiMode)) {
+        void addFullRow(DashboardWidget widget, double height, Widget child) {
           rows.add(
             SizedBox(
-              height: wifiHeight,
-              child: RepaintBoundary(
-                child: removable(
-                  DashboardWidget.wifiMode,
-                  const WifiModeCard(),
-                ),
-              ),
+              height: height,
+              child: RepaintBoundary(child: removable(widget, child)),
             ),
           );
-          rowHeights.add(wifiHeight);
+          rowHeights.add(height);
+        }
+
+        if (shown.contains(DashboardWidget.serviceStatus)) {
+          final service = serviceStatusCardLayout(
+            width: span(columns),
+            density: density,
+            scale: scale,
+          );
+          addFullRow(
+            DashboardWidget.serviceStatus,
+            service.height,
+            ServiceStatusCard(columns: service.columns),
+          );
+        }
+        packRows(middleHeight, middle, rowHeights, rows);
+        if (shown.contains(DashboardWidget.wifiMode)) {
+          addFullRow(
+            DashboardWidget.wifiMode,
+            wifiHeight,
+            const WifiModeCard(),
+          );
         }
 
         Widget bottomRow({required bool table}) => Row(

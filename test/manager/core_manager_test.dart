@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -608,6 +609,9 @@ void main() {
     setUp(() {
       previous = Profile.normal(label: 'previous');
       next = Profile.normal(label: 'next');
+      final runProcess = system.runProcess;
+      system.runProcess = (_, _) async => ProcessResult(0, 1, '', '');
+      addTearDown(() => system.runProcess = runProcess);
     });
 
     testWidgets('keeps the selected profile when Core rejects it', (

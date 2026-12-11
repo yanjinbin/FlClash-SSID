@@ -11,7 +11,7 @@ part 'generated/clash_config.g.dart';
 
 const defaultClashConfig = PatchClashConfig();
 
-const defaultTun = Tun();
+const defaultTun = Tun(enable: true);
 const defaultDns = Dns();
 const defaultNtp = Ntp();
 const defaultSniffer = Sniffer();

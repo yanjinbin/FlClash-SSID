@@ -1032,7 +1032,13 @@ class _TestCoreAction extends CoreAction {
   }
 }
 
-class _ApplyRecordingSetupAction extends SetupAction {
+/// Keeps the real authorization, which prompts for a password, out of a test.
+class _AuthorizedSetupAction extends SetupAction {
+  @override
+  Future<AuthorizeCode> authorizeCore() async => AuthorizeCode.none;
+}
+
+class _ApplyRecordingSetupAction extends _AuthorizedSetupAction {
   int applyCount = 0;
 
   @override
@@ -1056,7 +1062,7 @@ class _MemoryScripts extends Scripts {
   }
 }
 
-class _TestSetupAction extends SetupAction {
+class _TestSetupAction extends _AuthorizedSetupAction {
   int setRunningCount = 0;
   int applyProfileCount = 0;
   bool setRunningResult = true;
@@ -1145,7 +1151,7 @@ class _HandoffSetupAction extends _AuthorizationSetupAction {
   }
 }
 
-class _RaceSetupAction extends SetupAction {
+class _RaceSetupAction extends _AuthorizedSetupAction {
   int applyProfileDebounceCount = 0;
   int resetCoreTrafficCount = 0;
   final transitions = <bool>[];

@@ -470,6 +470,7 @@ enum DashboardWidget {
   vpnButton(platforms: [SupportPlatform.Android]),
   systemProxy(platforms: desktopPlatforms),
   tun(platforms: desktopPlatforms),
+  allowLan,
   wifiMode,
   serviceStatus,
   profiles,

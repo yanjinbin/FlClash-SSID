@@ -17,7 +17,6 @@ import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widget_registry.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -119,7 +118,6 @@ void main() {
         body: Center(
           child: SizedBox(
             width: width,
-            height: density.isDesktop ? 176 : null,
             child: DashboardDensityScope(
               density: density,
               scale: 1,
@@ -131,10 +129,7 @@ void main() {
     );
   }
 
-  /// A phone card shows the first two enabled services.
-  final shownIds = [
-    for (final target in ServiceTarget.values.take(2)) target.id,
-  ];
+  final shownIds = [for (final target in dashboardServices) target.id];
 
   AppSettingProps only(List<ServiceTarget> targets) => AppSettingProps(
     disabledServices: [
@@ -158,147 +153,97 @@ void main() {
   testWidgets('holds the latency with a skeleton until checked', (
     tester,
   ) async {
-    final completion = Completer<List<ServiceCheckItem>>();
-    answer((_) => completion.future);
-    await tester.pumpWidget(app(settings: only([ServiceTarget.google])));
-    await tester.pump();
-    await tester.pump(commonDuration);
-    expect(find.byType(SkeletonText), findsOneWidget);
-
-    completion.complete([
-      _item('google', ServiceProbeStatus.available, delay: 123),
-    ]);
-    await tester.pumpAndSettle();
-    expect(find.byType(SkeletonText), findsNothing);
-    expect(find.text('123 ms'), findsOneWidget);
-    expect(find.text('All available'), findsOneWidget);
-  });
-
-  testWidgets('a phone card checks the first two services, and only those', (
-    tester,
-  ) async {
-    final asked = <String>[];
-    answer((params) {
-      asked.addAll(params.names);
+    final completion = Completer<void>();
+    answer((params) async {
+      await completion.future;
       return [
         for (final name in params.names)
-          _item(name, ServiceProbeStatus.available, delay: 45),
+          _item(name, ServiceProbeStatus.available, delay: 123),
       ];
     });
     await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(commonDuration);
+    expect(find.byType(SkeletonText), findsNWidgets(4));
+    expect(find.byGlyph(AppGlyphs.check), findsNothing);
 
-    expect(asked, unorderedEquals(shownIds));
-    for (final target in ServiceTarget.values.take(2)) {
-      expect(tile(target), findsOneWidget);
+    completion.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(SkeletonText), findsNothing);
+    expect(find.text('123 ms'), findsNWidgets(4));
+    expect(find.byGlyph(AppGlyphs.check), findsNWidgets(4));
+    expect(find.text('All available'), findsOneWidget);
+  });
+
+  testWidgets('the card checks its four services, whatever the list turns '
+      'off', (tester) async {
+    for (final density in [
+      DashboardDensity.mobile,
+      DashboardDensity.standard,
+    ]) {
+      final asked = <String>[];
+      answer((params) {
+        asked.addAll(params.names);
+        return [
+          for (final name in params.names)
+            _item(name, ServiceProbeStatus.available, delay: 45),
+        ];
+      });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        app(
+          settings: const AppSettingProps(disabledServices: ['youtube']),
+          density: density,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(asked, ['gemini', 'claude', 'chatgpt', 'youtube']);
+      for (final target in ServiceTarget.values) {
+        expect(
+          tile(target),
+          dashboardServices.contains(target) ? findsOneWidget : findsNothing,
+        );
+      }
+      expect(find.text('45 ms'), findsNWidgets(4));
+      expect(find.text(ServiceTarget.gemini.label), findsNothing);
+      expect(tester.takeException(), isNull);
     }
-    expect(tile(ServiceTarget.values[2]), findsNothing);
-    expect(find.text('45 ms'), findsNWidgets(2));
-    expect(find.text(ServiceTarget.google.label), findsNothing);
   });
 
-  testWidgets('a desktop card checks the first four services', (tester) async {
-    final asked = <String>[];
-    answer((params) {
-      asked.addAll(params.names);
-      return const [];
-    });
-    await tester.pumpWidget(
-      app(width: 320, density: DashboardDensity.standard),
-    );
-    await tester.pumpAndSettle();
-
-    expect(asked.toSet(), {
-      for (final target in ServiceTarget.values.take(4)) target.id,
-    });
-    expect(find.byTooltip('Check all'), findsOneWidget);
-    expect(find.text('Check all'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  Rect cellOf(WidgetTester tester, ServiceTarget target) => tester.getRect(
-    find.descendant(of: tile(target), matching: find.byType(DashboardBlock)),
-  );
-
-  double rowWidth(WidgetTester tester) =>
-      tester.getSize(find.byType(DashboardCardHeader)).width;
-
-  testWidgets('a lone last service takes the whole row', (tester) async {
-    answer((_) => const []);
-    final [first, second, third, ...] = ServiceTarget.values;
-    await tester.pumpWidget(
-      app(
-        settings: only([first, second, third]),
-        width: 320,
-        density: DashboardDensity.standard,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(cellOf(tester, first).width, lessThan(rowWidth(tester) / 2));
-    expect(cellOf(tester, third).width, rowWidth(tester));
-  });
-
-  testWidgets('a narrow desktop card stacks two services under a bare title', (
-    tester,
-  ) async {
-    final asked = <String>[];
-    answer((params) {
-      asked.addAll(params.names);
-      return [
-        for (final name in params.names)
-          _item(name, ServiceProbeStatus.unsupportedRegion),
-      ];
-    });
-    final [first, second, ...] = ServiceTarget.values;
-    await tester.pumpWidget(
-      app(
-        width: 212,
-        density: DashboardDensity.standard,
-        body: const ServiceStatusCard(columns: 1),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(asked, unorderedEquals(shownIds));
-    expect(cellOf(tester, first).left, cellOf(tester, second).left);
-    expect(cellOf(tester, second).top, greaterThan(cellOf(tester, first).top));
-    expect(cellOf(tester, first).width, rowWidth(tester));
-    expect(find.byTooltip('Check all'), findsNothing);
-    expect(find.byType(DashboardChip), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a desktop card grows a single row of services into tiles', (
+  testWidgets('the desktop layout is as tall as the card it holds', (
     tester,
   ) async {
     answer((_) => const []);
-    final [first, second, ...] = ServiceTarget.values;
-    await tester.pumpWidget(
-      app(
-        settings: only([first, second]),
-        width: 320,
-        density: DashboardDensity.standard,
-      ),
-    );
-    await tester.pumpAndSettle();
+    for (final density in [
+      DashboardDensity.standard,
+      DashboardDensity.compact,
+    ]) {
+      for (final (width, columns) in const [
+        (1100.0, 4),
+        (560.0, 2),
+        (200.0, 1),
+      ]) {
+        final layout = serviceStatusCardLayout(
+          width: width,
+          density: density,
+          scale: 1,
+        );
+        expect(layout.columns, columns);
 
-    Rect cell(ServiceTarget target) => cellOf(tester, target);
-    expect(cell(first).top, cell(second).top);
-    expect(cell(first).height, 46 * 2 + 8);
-    expect(
-      cell(second).right - cell(first).left,
-      closeTo(rowWidth(tester), 0.01),
-    );
-    expect(
-      tester
-          .getTopLeft(
-            find.descendant(of: tile(first), matching: find.byType(Text)),
-          )
-          .dy,
-      greaterThan(cell(first).center.dy),
-    );
-    expect(tester.takeException(), isNull);
+        await tester.pumpWidget(
+          app(
+            density: density,
+            body: ServiceStatusCard(columns: layout.columns),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSize(find.byType(ServiceStatusCard)).height,
+          layout.height,
+        );
+      }
+    }
   });
 
   testWidgets('the desktop header buttons stay round', (tester) async {
@@ -317,56 +262,61 @@ void main() {
     expect(button.width, button.height);
   });
 
-  testWidgets('a problem keeps its place and counts in the verdict', (
+  testWidgets('a problem swaps its mark and counts in the verdict', (
     tester,
   ) async {
     answer(
       (params) => [
         for (final name in params.names)
-          _item(
-            name,
-            name == 'google'
-                ? ServiceProbeStatus.unsupportedRegion
-                : ServiceProbeStatus.available,
-            delay: 30,
-          ),
+          _item(name, switch (name) {
+            'gemini' => ServiceProbeStatus.unsupportedRegion,
+            'claude' => ServiceProbeStatus.timeout,
+            _ => ServiceProbeStatus.available,
+          }, delay: 30),
       ],
     );
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    final google = tester.getTopLeft(tile(ServiceTarget.google));
-    final github = tester.getTopLeft(tile(ServiceTarget.github));
-    expect(google.dx, lessThan(github.dx));
-    expect(google.dy, github.dy);
+    Finder markOf(ServiceTarget target, Glyph glyph) =>
+        find.descendant(of: tile(target), matching: find.byGlyph(glyph));
+    for (final target in [ServiceTarget.gemini, ServiceTarget.claude]) {
+      expect(markOf(target, AppGlyphs.close), findsOneWidget);
+      expect(markOf(target, AppGlyphs.check), findsNothing);
+    }
+    for (final target in [ServiceTarget.chatgpt, ServiceTarget.youtube]) {
+      expect(markOf(target, AppGlyphs.check), findsOneWidget);
+      expect(markOf(target, AppGlyphs.close), findsNothing);
+    }
     expect(find.text('Region not supported'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (widget) =>
             widget is Tooltip &&
-            widget.message == 'Google\nRegion not supported',
+            widget.message == 'Gemini\nRegion not supported',
       ),
       findsOneWidget,
     );
-    expect(find.text('1 issue'), findsOneWidget);
+    expect(find.text('2 issues'), findsOneWidget);
     expect(find.text('All available'), findsNothing);
   });
 
-  testWidgets('checks the shown service directly while the proxy is off', (
+  testWidgets('checks the shown services directly while the proxy is off', (
     tester,
   ) async {
     final asked = <ServiceCheckParams>[];
     answer((params) {
       asked.add(params);
-      return [_item('google', ServiceProbeStatus.available, delay: 45)];
+      return [
+        for (final name in params.names)
+          _item(name, ServiceProbeStatus.available, delay: 45),
+      ];
     });
-    await tester.pumpWidget(
-      app(started: false, settings: only([ServiceTarget.google])),
-    );
+    await tester.pumpWidget(app(started: false));
     await tester.pumpAndSettle();
 
-    expect(asked.single.proxyName, directOutbound);
-    expect(find.text('45 ms'), findsOneWidget);
+    expect(asked.map((params) => params.proxyName).toSet(), {directOutbound});
+    expect(find.text('45 ms'), findsNWidgets(4));
   });
 
   Future<Finder> openCheckedSheet(
@@ -517,15 +467,16 @@ void main() {
     addTearDown(tester.view.reset);
     Future<double> heightOf(IpQuality? ipQuality) async {
       answer(
-        (_) => [
-          _item('google', ServiceProbeStatus.available, chains: ['HK-01']),
+        (params) => [
+          for (final name in params.names)
+            _item(name, ServiceProbeStatus.available, chains: ['HK-01']),
         ],
       );
       await tester.pumpWidget(
         app(
           outboundIp: (_) => _address('203.0.113.7', 'US'),
           ipQuality: ipQuality,
-          settings: only([ServiceTarget.google]),
+          settings: only([ServiceTarget.gemini]),
         ),
       );
       await tester.pumpAndSettle();
@@ -618,6 +569,9 @@ void main() {
   testWidgets('tapping the card lists every service in a sheet', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final asked = <String>[];
     answer((params) {
       asked.addAll(params.names);
@@ -760,7 +714,7 @@ void main() {
     expect(find.byType(ServiceStatusSheet), findsOneWidget);
     expect(asked.skip(shownIds.length), [ServiceTarget.chatgpt.id]);
   });
-  testWidgets('a route change checks the shown service again once', (
+  testWidgets('a route change checks the shown services again once', (
     tester,
   ) async {
     final asked = <String>[];
@@ -772,9 +726,9 @@ void main() {
           _item(name, ServiceProbeStatus.available, coreEpoch: epoch),
       ];
     });
-    await tester.pumpWidget(app(settings: only([ServiceTarget.google])));
+    await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    expect(asked, ['google']);
+    expect(asked, shownIds);
 
     epoch = 2;
     ProviderScope.containerOf(tester.element(find.byType(ServiceStatusCard)))
@@ -782,14 +736,15 @@ void main() {
         .applySnapshot(const RouteSnapshot(coreEpoch: 2, routeVersion: 1));
     await tester.pumpAndSettle();
 
-    expect(asked, ['google', 'google']);
-    expect(find.text('Available'), findsOneWidget);
+    expect(asked, [...shownIds, ...shownIds]);
+    expect(find.text('Available'), findsNWidgets(4));
   });
 
   testWidgets('a row keeps its height through a check', (tester) async {
     final claude = Completer<void>();
+    var checks = 0;
     answer((params) async {
-      if (params.names.contains('claude')) await claude.future;
+      if (params.names.contains('claude') && ++checks > 1) await claude.future;
       return [
         for (final name in params.names)
           _item(
@@ -865,7 +820,7 @@ void main() {
     matching: find.byType(Switch),
   );
 
-  testWidgets('the tile and the sheet follow the saved order', (tester) async {
+  testWidgets('the sheet follows the saved order', (tester) async {
     final asked = <String>[];
     answer((params) {
       asked.addAll(params.names);
@@ -883,11 +838,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(asked, ['claude', 'google']);
-    expect(
-      tester.getCenter(tile(ServiceTarget.claude)).dx,
-      lessThan(tester.getCenter(tile(ServiceTarget.google)).dx),
-    );
 
     await tester.tap(find.byType(ServiceStatusCard));
     await tester.pumpAndSettle();
@@ -938,56 +888,25 @@ void main() {
   testWidgets('the manage page marks the services the card shows', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(600, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     answer((params) => const []);
-    await tester.pumpWidget(
-      app(settings: const AppSettingProps(disabledServices: ['github'])),
-    );
+    await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await openManage(tester);
 
-    Finder marked(ServiceTarget target) => find.descendant(
-      of: find.widgetWithText(DecorationListItem, target.label),
-      matching: find.text('Shown on the dashboard'),
-    );
-    for (final target in [ServiceTarget.google, ServiceTarget.youtube]) {
-      expect(marked(target), findsOneWidget, reason: target.label);
-    }
-    for (final target in [
-      ServiceTarget.github,
-      ServiceTarget.chatgpt,
-      ServiceTarget.claude,
-    ]) {
-      expect(marked(target), findsNothing, reason: target.label);
-    }
-  });
-
-  testWidgets('the manage page follows the card as its columns change', (
-    tester,
-  ) async {
-    answer((params) => const []);
-    final columns = ValueNotifier(2);
-    addTearDown(columns.dispose);
-    await tester.pumpWidget(
-      app(
-        width: 320,
-        density: DashboardDensity.standard,
-        body: ValueListenableBuilder(
-          valueListenable: columns,
-          builder: (_, columns, _) => ServiceStatusCard(columns: columns),
+    expect(find.text('Shown on the dashboard'), findsNWidgets(4));
+    for (final target in dashboardServices) {
+      expect(
+        find.descendant(
+          of: find.widgetWithText(DecorationListItem, target.label),
+          matching: find.text('Shown on the dashboard'),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Service status'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Manage services'));
-    await tester.pumpAndSettle();
-    final marked = find.text('Shown on the dashboard');
-    expect(marked, findsNWidgets(4));
-
-    columns.value = 1;
-    await tester.pumpAndSettle();
-    expect(marked, findsNWidgets(2));
+        findsOneWidget,
+        reason: target.label,
+      );
+    }
   });
 
   testWidgets('the last enabled service cannot be turned off', (tester) async {
@@ -1048,56 +967,35 @@ void main() {
     expect(settingsOf(tester).serviceOrder.take(2), ['github', 'google']);
   });
 
-  testWidgets('a turned off service leaves the tiles to the next one', (
-    tester,
-  ) async {
-    final asked = <String>[];
-    answer((params) {
-      asked.addAll(params.names);
-      return [
-        for (final name in params.names)
-          _item(name, ServiceProbeStatus.available),
-      ];
-    });
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    expect(asked, unorderedEquals(shownIds));
-
-    ProviderScope.containerOf(
-      tester.element(find.byType(ServiceStatusCard)),
-    ).read(appSettingProvider.notifier).value = const AppSettingProps(
-      disabledServices: ['google'],
-    );
-    await tester.pumpAndSettle();
-
-    expect(tile(ServiceTarget.google), findsNothing);
-    expect(asked.skip(2), [ServiceTarget.values[2].id]);
-  });
-
   testWidgets('an unexpected error shows the check as failed', (tester) async {
     answer(
       (params) => [
         for (final name in params.names) _item(name, ServiceProbeStatus.failed),
       ],
     );
-    await tester.pumpWidget(app(settings: only([ServiceTarget.google])));
+    await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    expect(find.text('Check failed'), findsOneWidget);
+    expect(find.text('Check failed'), findsNWidgets(4));
   });
 
   testWidgets('a check without a node keeps the status in place', (
     tester,
   ) async {
-    final completion = Completer<List<ServiceCheckItem>>();
-    answer((_) => completion.future);
-    await tester.pumpWidget(app(settings: only([ServiceTarget.google])));
+    final completion = Completer<void>();
+    answer((params) async {
+      await completion.future;
+      return [
+        for (final name in params.names) _item(name, ServiceProbeStatus.failed),
+      ];
+    });
+    await tester.pumpWidget(app());
     await tester.pump();
     await tester.pump(commonDuration);
-    final checking = tester.getCenter(find.byType(SkeletonText)).dy;
+    final checking = tester.getCenter(find.byType(SkeletonText).first).dy;
 
-    completion.complete([_item('google', ServiceProbeStatus.failed)]);
+    completion.complete();
     await tester.pumpAndSettle();
-    expect(tester.getCenter(find.text('Check failed')).dy, checking);
+    expect(tester.getCenter(find.text('Check failed').first).dy, checking);
   });
 
   ProviderContainer containerOf(WidgetTester tester) =>
@@ -1110,7 +1008,7 @@ void main() {
 
   ProbePhase checkPhase(WidgetTester tester) => containerOf(
     tester,
-  ).read(serviceStatusProvider).entryOf(ServiceTarget.google).phase;
+  ).read(serviceStatusProvider).entryOf(ServiceTarget.gemini).phase;
 
   Future<void> start(WidgetTester tester) async {
     setStarted(tester, true);
@@ -1134,9 +1032,7 @@ void main() {
           ),
       ],
     );
-    await tester.pumpWidget(
-      app(started: false, settings: only([ServiceTarget.google])),
-    );
+    await tester.pumpWidget(app(started: false));
     await tester.pumpAndSettle();
 
     await start(tester);
@@ -1147,37 +1043,36 @@ void main() {
     failing = false;
     await tester.pump(probeConfirmDelay);
     await tester.pump(commonDuration);
-    expect(find.text('Available'), findsOneWidget);
+    expect(find.text('Available'), findsNWidgets(4));
     expect(find.byType(SkeletonText), findsNothing);
   });
 
   testWidgets('a displayed failure stays visible until its recheck recovers', (
     tester,
   ) async {
-    final recovery = Completer<List<ServiceCheckItem>>();
+    final recovery = Completer<void>();
     final asked = <String>[];
-    answer((params) {
-      asked.add(params.proxyName);
-      if (asked.length == 4) return recovery.future;
+    answer((params) async {
+      if (params.names.contains('gemini')) asked.add(params.proxyName);
+      final recovered = asked.length == 4;
+      if (recovered) await recovery.future;
       return [
         for (final name in params.names)
           _item(
             name,
-            params.proxyName == directOutbound
+            params.proxyName == directOutbound || recovered
                 ? ServiceProbeStatus.available
                 : ServiceProbeStatus.failed,
           ),
       ];
     });
-    await tester.pumpWidget(
-      app(started: false, settings: only([ServiceTarget.google])),
-    );
+    await tester.pumpWidget(app(started: false));
     await tester.pumpAndSettle();
 
     await start(tester);
     await tester.pump(probeConfirmDelay);
     await tester.pump(commonDuration);
-    expect(find.text('Check failed'), findsOneWidget);
+    expect(find.text('Check failed'), findsNWidgets(4));
     expect(asked, [directOutbound, routedOutbound, routedOutbound]);
 
     await tester.pump(const Duration(minutes: 1));
@@ -1187,10 +1082,10 @@ void main() {
       routedOutbound,
       routedOutbound,
     ]);
-    expect(find.text('Check failed'), findsOneWidget);
-    recovery.complete([_item('google', ServiceProbeStatus.available)]);
+    expect(find.text('Check failed'), findsNWidgets(4));
+    recovery.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Available'), findsOneWidget);
+    expect(find.text('Available'), findsNWidgets(4));
     await tester.pump(const Duration(minutes: 6));
     expect(asked, hasLength(4));
   });
@@ -1209,14 +1104,12 @@ void main() {
           ),
       ],
     );
-    await tester.pumpWidget(
-      app(started: false, settings: only([ServiceTarget.google])),
-    );
+    await tester.pumpWidget(app(started: false));
     await tester.pumpAndSettle();
 
     await start(tester);
     await tester.pump(commonDuration);
-    expect(find.text('Timeout'), findsOneWidget);
+    expect(find.text('Timeout'), findsNWidgets(4));
   });
 
   testWidgets('leaving the dashboard releases the shown services', (
@@ -1230,7 +1123,7 @@ void main() {
           _item(name, ServiceProbeStatus.available),
       ];
     });
-    await tester.pumpWidget(app(settings: only([ServiceTarget.google])));
+    await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ServiceStatusCard)),
@@ -1240,7 +1133,7 @@ void main() {
     container.read(routeTrackerProvider.notifier).bumpHostEpoch();
     await tester.pump();
 
-    expect(asked, ['google']);
+    expect(asked, shownIds);
     expect(container.read(serviceStatusProvider).entries, isEmpty);
   });
 
