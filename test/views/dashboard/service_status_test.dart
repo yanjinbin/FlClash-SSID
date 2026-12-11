@@ -170,7 +170,7 @@ void main() {
     completion.complete();
     await tester.pumpAndSettle();
     expect(find.byType(SkeletonText), findsNothing);
-    expect(find.text('123 ms'), findsNWidgets(4));
+    expect(find.text('Available · 123 ms'), findsNWidgets(4));
     expect(find.byGlyph(AppGlyphs.check), findsNWidgets(4));
     expect(find.text('All available'), findsOneWidget);
   });
@@ -205,8 +205,8 @@ void main() {
           dashboardServices.contains(target) ? findsOneWidget : findsNothing,
         );
       }
-      expect(find.text('45 ms'), findsNWidgets(4));
-      expect(find.text(ServiceTarget.gemini.label), findsNothing);
+      expect(find.text('Available · 45 ms'), findsNWidgets(4));
+      expect(find.text(ServiceTarget.gemini.label), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });
@@ -288,12 +288,12 @@ void main() {
       expect(markOf(target, AppGlyphs.check), findsOneWidget);
       expect(markOf(target, AppGlyphs.close), findsNothing);
     }
-    expect(find.text('Region not supported'), findsOneWidget);
+    expect(find.text('Region not supported · 30 ms'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (widget) =>
             widget is Tooltip &&
-            widget.message == 'Gemini\nRegion not supported',
+            widget.message == 'Gemini\nRegion not supported · 30 ms',
       ),
       findsOneWidget,
     );
@@ -316,7 +316,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(asked.map((params) => params.proxyName).toSet(), {directOutbound});
-    expect(find.text('45 ms'), findsNWidgets(4));
+    expect(find.text('Available · 45 ms'), findsNWidgets(4));
   });
 
   Future<Finder> openCheckedSheet(
@@ -877,7 +877,13 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(ServiceStatusSheet), findsOneWidget);
-    expect(find.text(ServiceTarget.youtube.label), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(ServiceStatusSheet),
+        matching: find.text(ServiceTarget.youtube.label),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();

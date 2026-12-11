@@ -110,13 +110,15 @@ class _ServiceView {
   };
 
   (String, Color) statusOf(BuildContext context) => switch (check) {
-    ServiceCheck(status: ServiceProbeStatus.available, :final delay) => (
-      delay != null
-          ? '$delay ms'
-          : _statusLabel(context, ServiceProbeStatus.available),
+    ServiceCheck(status: ServiceProbeStatus.available, :final delay?) => (
+      '$delay ms',
       context.colorScheme.onSurfaceVariant,
     ),
-    final ServiceCheck check => (
+    _ => verdictOf(context),
+  };
+
+  (String, Color) verdictOf(BuildContext context) => switch (check) {
+    final check? => (
       _statusLabel(context, check.status),
       _statusColor(context, check.status),
     ),
@@ -133,7 +135,7 @@ class _ServiceView {
   };
 }
 
-const _cellMinWidth = 150.0;
+const _cellMinWidth = 168.0;
 const _headerGap = 12.0;
 
 double _cellHeightOf(DashboardDensity density) => switch (density) {
@@ -308,35 +310,57 @@ class _ServiceCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = service.statusOf(context);
-    final status = AppTextStyle.caption1
-        .of(context, emphasized: true)
-        .toTabular
-        .copyWith(color: color);
+    final (label, color) = service.verdictOf(context);
+    final delay = service.check?.delay;
+    final latency = delay == null ? '' : ' · $delay ms';
+    final status = AppTextStyle.caption1.of(context).toTabular;
     final badge = _ServiceBadge(
       target: service.target,
       size: height - _inset * 2,
       radius: DashboardCorner.tab - _inset,
-      color: DashboardColors.of(context).card,
-      ink: context.colorScheme.onSurfaceVariant,
+      color: Colors.white,
+      branded: true,
       mark: service.markOf(context),
     );
     final text = ExcludeSemantics(
-      child: service.loading
-          ? SkeletonText(width: 44, style: status)
-          : Text(
-              label,
-              maxLines: 2,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            service.target.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.footnote.of(context, emphasized: true),
+          ),
+          if (service.loading)
+            SkeletonText(width: 72, style: status)
+          else
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: label,
+                    style: TextStyle(color: color),
+                  ),
+                  TextSpan(text: latency),
+                ],
+              ),
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: status,
+              style: status.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
             ),
+        ],
+      ),
     );
     return Semantics(
       label: service.target.label,
-      value: label,
+      value: '$label$latency',
       liveRegion: true,
       child: Tooltip(
-        message: '${service.target.label}\n$label',
+        message: '${service.target.label}\n$label$latency',
         excludeFromSemantics: true,
         child: SizedBox(
           height: height,
@@ -494,10 +518,11 @@ class _ServiceBadge extends StatelessWidget {
     this.mark,
     this.enabled = true,
     this.color,
-    this.ink,
+    this.branded = false,
   });
 
   static const _glyphShare = 0.56;
+  static const _brandShare = 0.66;
   static const _markShare = 0.42;
   static const _markOverhang = 3.0;
 
@@ -507,7 +532,7 @@ class _ServiceBadge extends StatelessWidget {
   final _Mark? mark;
   final bool enabled;
   final Color? color;
-  final Color? ink;
+  final bool branded;
 
   @override
   Widget build(BuildContext context) {
@@ -527,19 +552,25 @@ class _ServiceBadge extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: Center(
-          child: SvgPicture.asset(
-            'assets/images/services/${target.icon}.svg',
-            width: size * _glyphShare,
-            height: size * _glyphShare,
-            excludeFromSemantics: true,
-            theme: SvgTheme(
-              currentColor:
-                  ink ??
-                  (enabled
-                      ? colorScheme.onSurfaceVariant
-                      : colorScheme.onSurfaceVariant.opacity38),
-            ),
-          ),
+          child: branded
+              ? Image.asset(
+                  'assets/images/services/${target.icon}_color.webp',
+                  width: size * _brandShare,
+                  height: size * _brandShare,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
+                )
+              : SvgPicture.asset(
+                  'assets/images/services/${target.icon}.svg',
+                  width: size * _glyphShare,
+                  height: size * _glyphShare,
+                  excludeFromSemantics: true,
+                  theme: SvgTheme(
+                    currentColor: enabled
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.onSurfaceVariant.opacity38,
+                  ),
+                ),
         ),
       ),
     );
