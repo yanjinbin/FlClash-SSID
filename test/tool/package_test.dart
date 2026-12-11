@@ -263,6 +263,29 @@ hooks:
         isEmpty,
       );
     });
+    test('writes binary registry values in hex form', () {
+      final context = _context(ReleaseOs.windows, arch: ReleaseArch.arm64);
+      final config = context.makeConfig('exe');
+      final template = File(
+        'windows/packaging/exe/${config['script_template']}',
+      ).readAsStringSync();
+
+      final binaryLines = template
+          .split('\n')
+          .where((line) => line.contains('ValueType: binary'));
+
+      expect(binaryLines, isNotEmpty);
+      for (final line in binaryLines) {
+        final value = RegExp(r'ValueData:\s*"([^"]*)"').firstMatch(line);
+        expect(
+          value?.group(1),
+          matches(RegExp(r'^[0-9a-f]{2}( [0-9a-f]{2})*$')),
+          reason:
+              'ISCC reads binary ValueData as space separated hex bytes, '
+              'as in "02 00 00": $line',
+        );
+      }
+    });
   });
 
   test('points absolute RUNPATH entries at the library directory', () {
