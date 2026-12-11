@@ -23,7 +23,11 @@ var (
 	disneySupportedPattern = regexp.MustCompile(`"inSupportedLocation"\s*:\s*(false|true)`)
 	spotifyCountryPattern  = regexp.MustCompile(`"countryCode"\s*:\s*"([^"]+)"`)
 	discordCountryPattern  = regexp.MustCompile(`"country_code"\s*:\s*"([^"]+)"`)
+	geminiRegionPattern    = regexp.MustCompile(`,2,1,200,"([A-Z]{3})"`)
 	claudeBlockedRegions   = []string{"AF", "BY", "CN", "CU", "HK", "IR", "KP", "MO", "RU", "SY"}
+
+	// Missing from https://support.google.com/gemini/answer/13575153, or open to Workspace only (CN).
+	geminiBlockedRegions = []string{"AF", "BY", "CN", "CU", "IR", "KP", "RU", "SY"}
 
 	// A playable episode runs past the small body cap; only its leading code is read.
 	bilibiliCodePattern = regexp.MustCompile(`^\s*\{\s*"code"\s*:\s*(-?\d+)`)
@@ -60,8 +64,34 @@ func claudeItem(result *ProbeResult) ServiceCheckItem {
 	return item
 }
 
+func checkGemini(env serviceEnv) ServiceCheckItem {
+	return geminiItem(env.scan("https://gemini.google.com/app", geminiRegionPattern.MatchString))
+}
+
+func geminiItem(result *ProbeResult) ServiceCheckItem {
+	item := itemFrom(result)
+	if !answered(item, result) {
+		return item
+	}
+	item.Status = statusFromCode(result.StatusCode)
+	item.Region = normalizeRegion(firstSubmatch(geminiRegionPattern, result.Body))
+	if item.Status == serviceAvailable && slices.Contains(geminiBlockedRegions, item.Region) {
+		item.Status = serviceUnsupportedRegion
+	}
+	return item
+}
+
 func checkChatGpt(env serviceEnv) ServiceCheckItem {
-	return chatGptItem(env.get("https://chatgpt.com/cdn-cgi/trace", serviceSmallMaxBody))
+	item := chatGptItem(env.get("https://chatgpt.com/cdn-cgi/trace", serviceSmallMaxBody))
+	if item.Status == serviceAvailable &&
+		chatGptRefusesRegion(env.get("https://api.openai.com/compliance/cookie_requirements", serviceSmallMaxBody)) {
+		item.Status = serviceUnsupportedRegion
+	}
+	return item
+}
+
+func chatGptRefusesRegion(result *ProbeResult) bool {
+	return result != nil && bodyContains(result, "unsupported_country")
 }
 
 func chatGptItem(result *ProbeResult) ServiceCheckItem {

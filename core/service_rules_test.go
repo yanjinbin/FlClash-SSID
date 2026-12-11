@@ -2,6 +2,7 @@ package core
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 )
 
@@ -25,10 +26,10 @@ func TestNormalizeRegion(t *testing.T) {
 	}
 }
 
-func TestClaudeBlockListIsAlpha2(t *testing.T) {
-	for _, code := range claudeBlockedRegions {
+func TestBlockListsAreAlpha2(t *testing.T) {
+	for _, code := range slices.Concat(claudeBlockedRegions, geminiBlockedRegions) {
 		if normalizeRegion(code) != code {
-			t.Errorf("claude block list entry %q is not already alpha-2", code)
+			t.Errorf("block list entry %q is not already alpha-2", code)
 		}
 	}
 }
@@ -129,6 +130,45 @@ func TestChatGptItemIsAvailableWhenTheTraceAnswers(t *testing.T) {
 	}
 	if item := chatGptItem(&ProbeResult{Error: probeErrorTimeout}); item.Status != serviceTimeout {
 		t.Errorf("status = %q, want %q without an answer", item.Status, serviceTimeout)
+	}
+}
+
+func TestChatGptRefusesRegionOnlyWhenOpenAiSaysSo(t *testing.T) {
+	refused := &ProbeResult{StatusCode: 403, Body: `{"error":{"code":"unsupported_country_region_territory"}}`}
+	if !chatGptRefusesRegion(refused) {
+		t.Error("a refused region was read as supported")
+	}
+	for name, result := range map[string]*ProbeResult{
+		"supported":   {StatusCode: 200, Body: `{"cookie_consent_required": true}`},
+		"challenged":  {StatusCode: 403, Body: "<html>Just a moment...</html>"},
+		"unreachable": {Error: probeErrorTimeout},
+		"no slot":     nil,
+	} {
+		if chatGptRefusesRegion(result) {
+			t.Errorf("%s was read as a refused region", name)
+		}
+	}
+}
+
+func TestGeminiItem(t *testing.T) {
+	cases := []struct {
+		name   string
+		result ProbeResult
+		status string
+		region string
+	}{
+		{"supported", ProbeResult{StatusCode: 200, Body: `[1,2,1,200,"USA"]`}, serviceAvailable, "US"},
+		{"hong kong", ProbeResult{StatusCode: 200, Body: `[1,2,1,200,"HKG"]`}, serviceAvailable, "HK"},
+		{"unsupported", ProbeResult{StatusCode: 200, Body: `[1,2,1,200,"RUS"]`}, serviceUnsupportedRegion, "RU"},
+		{"no marker", ProbeResult{StatusCode: 200, Body: "<html></html>"}, serviceAvailable, ""},
+		{"refused", ProbeResult{StatusCode: 403}, serviceRestricted, ""},
+		{"timeout", ProbeResult{Error: probeErrorTimeout}, serviceTimeout, ""},
+	}
+	for _, testCase := range cases {
+		item := geminiItem(&testCase.result)
+		if item.Status != testCase.status || item.Region != testCase.region {
+			t.Errorf("%s = %q in %q, want %q in %q", testCase.name, item.Status, item.Region, testCase.status, testCase.region)
+		}
 	}
 }
 

@@ -19,7 +19,7 @@ const (
 
 	serviceSmallMaxBody = 16 * 1024
 
-	// Prime Video's region sits at times past 4 MiB.
+	// Gemini's region sits past 800 KiB, Prime Video's at times past 4 MiB.
 	serviceScanMaxBody = 8 * 1024 * 1024
 )
 
@@ -104,7 +104,7 @@ var serviceCheckers = []serviceChecker{
 	{name: "youtube", check: checkReachable("https://www.youtube.com/generate_204")},
 	{name: "chatgpt", check: checkChatGpt},
 	{name: "claude", check: checkClaude},
-	{name: "gemini", check: checkReachable("https://gemini.google.com/app")},
+	{name: "gemini", check: checkGemini},
 	{name: "netflix", check: checkNetflix},
 	{name: "disney-plus", check: checkDisneyPlus},
 	{name: "prime-video", check: checkPrimeVideo},
