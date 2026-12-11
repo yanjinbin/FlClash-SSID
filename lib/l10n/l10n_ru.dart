@@ -3504,6 +3504,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wifiMode => 'Режим по Wi-Fi';
 
   @override
+  String get wifiModeEnable => 'Включить';
+
+  @override
   String get wifiModeRules => 'Правила режима SSID';
 
   @override

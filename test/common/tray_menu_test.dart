@@ -50,6 +50,8 @@ TrayState _trayState({
   Mode mode = Mode.rule,
   List<Group> groups = const [],
   Map<HotAction, HotKeyAction> hotKeys = const {},
+  String? currentSSID,
+  bool wifiModeEnabled = false,
 }) {
   return TrayState(
     mode: mode,
@@ -64,6 +66,8 @@ TrayState _trayState({
     monochromeTrayIcon: monochromeTrayIcon,
     safeMode: safeMode,
     hotKeys: hotKeys,
+    currentSSID: currentSSID,
+    wifiModeEnabled: wifiModeEnabled,
   );
 }
 
@@ -225,6 +229,83 @@ void main() {
     });
   });
 
+  group('Wi-Fi mode', () {
+    List<Map<String, Object?>> itemsOf(Map<String, Object?> item) {
+      return (item['items'] as List).cast<Map<String, Object?>>();
+    }
+
+    Map<String, Object?>? wifiModeItem(TrayContent? content) {
+      final matches = _items(
+        content,
+      ).where((item) => item['label'] == currentAppLocalizations.wifiMode);
+      return matches.isEmpty ? null : matches.first;
+    }
+
+    test('names the network the modes apply to', () async {
+      await update(_trayState(currentSSID: 'Home', wifiModeEnabled: true));
+
+      final item = wifiModeItem(showCall())!;
+      expect(item['type'], TrayItemKind.submenu.name);
+      expect(item['detail'], 'Home');
+
+      final l10n = currentAppLocalizations;
+      final items = itemsOf(item);
+      expect(
+        items.map((item) => item['label']),
+        containsAll([l10n.wifiModeEnable, ...Mode.values.map((m) => m.label)]),
+      );
+      expect(
+        items.firstWhere(
+          (item) => item['label'] == l10n.wifiModeEnable,
+        )['checked'],
+        isTrue,
+      );
+    });
+
+    test('checks the mode that is running now', () async {
+      await update(
+        _trayState(
+          mode: Mode.direct,
+          currentSSID: 'Home',
+          wifiModeEnabled: true,
+        ),
+      );
+
+      final checked = itemsOf(wifiModeItem(showCall())!)
+          .where((item) => item['checked'] == true)
+          .map((item) => item['label'])
+          .toList();
+      expect(checked, [
+        currentAppLocalizations.wifiModeEnable,
+        Mode.direct.label,
+      ]);
+    });
+
+    test('waits for a network before offering the modes', () async {
+      await update(_trayState(wifiModeEnabled: true));
+
+      final item = wifiModeItem(showCall())!;
+      expect(item['detail'], isNull);
+
+      final modes = itemsOf(
+        item,
+      ).where((item) => Mode.values.any((mode) => mode.label == item['label']));
+      expect(modes, hasLength(Mode.values.length));
+      expect(modes.every((mode) => mode['enabled'] == false), isTrue);
+      expect(modes.every((mode) => mode['checked'] == false), isTrue);
+    });
+
+    test('is not on the Windows menu', () async {
+      final windowsTray = AppTray.forPlatform(isMacOS: false, isWindows: true);
+      await update(
+        _trayState(currentSSID: 'Home', wifiModeEnabled: true),
+        on: windowsTray,
+      );
+
+      expect(wifiModeItem(showCall()), isNull);
+    });
+  });
+
   test('offers every outbound mode as a menu entry', () async {
     await update(_trayState(mode: Mode.global));
 
@@ -301,7 +382,7 @@ void main() {
 
     final submenu = _items(
       showCall(),
-    ).firstWhere((item) => item['type'] == 'submenu');
+    ).firstWhere((item) => item['label'] == 'Proxy');
     expect(submenu['label'], 'Proxy');
     final children = (submenu['items'] as List).cast<Map<String, Object?>>();
     expect(children.map((item) => item['label']), contains('A'));
@@ -381,7 +462,7 @@ void main() {
     );
 
     final items = _items(showCall());
-    final index = items.indexWhere((item) => item['type'] == 'submenu');
+    final index = items.indexWhere((item) => item['label'] == 'Proxy');
     expect(items[index + 1]['label'], HotAction.delayTest.label);
     expect(items[index + 1]['detail'], '⌃⇧D');
   });

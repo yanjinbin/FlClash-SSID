@@ -492,6 +492,16 @@ class SetupAction extends _$SetupAction {
     changeMode(ref.read(wifiModeSettingProvider).fallback);
   }
 
+  /// Writes the rule for the network the user is on and applies it now, so the
+  /// menu answers a click instead of waiting for the next SSID poll. The poll
+  /// reads the same rule, so it then leaves the mode alone.
+  void setWifiModeRule(String ssid, Mode mode) {
+    ref
+        .read(wifiModeSettingProvider.notifier)
+        .update((state) => state.copyWith(rules: {...state.rules, ssid: mode}));
+    changeMode(mode);
+  }
+
   /// For leaving an editor: a profile whose inputs match the config the Core
   /// already runs is not rebuilt, which on a large profile takes a while.
   void autoApplyProfile() {

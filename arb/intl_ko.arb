@@ -1018,6 +1018,7 @@
   "allReferencedProxies": "참조된 모든 프록시",
   "allReferencedProxyProviders": "참조된 모든 프록시 공급자",
   "wifiMode": "Wi-Fi별 모드 전환",
+  "wifiModeEnable": "사용",
   "wifiModeRules": "SSID 모드 규칙",
   "wifiModeFallback": "기본 아웃바운드 모드",
   "currentSsid": "현재 Wi-Fi SSID",

@@ -41,6 +41,8 @@ abstract class TrayState with _$TrayState {
     required bool safeMode,
     @Default(false) bool hideMenuBarIcon,
     @Default({}) Map<HotAction, HotKeyAction> hotKeys,
+    String? currentSSID,
+    @Default(false) bool wifiModeEnabled,
   }) = _TrayState;
 }
 

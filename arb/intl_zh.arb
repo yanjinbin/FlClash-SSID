@@ -1018,6 +1018,7 @@
   "allReferencedProxies": "全部被引用的代理",
   "allReferencedProxyProviders": "全部被引用的代理集",
   "wifiMode": "按 Wi-Fi 切换模式",
+  "wifiModeEnable": "启用",
   "wifiModeRules": "SSID 模式规则",
   "wifiModeFallback": "默认出站模式",
   "currentSsid": "当前 Wi-Fi SSID",

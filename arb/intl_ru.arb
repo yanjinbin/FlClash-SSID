@@ -1018,6 +1018,7 @@
   "allReferencedProxies": "Все используемые прокси",
   "allReferencedProxyProviders": "Все используемые провайдеры прокси",
   "wifiMode": "Режим по Wi-Fi",
+  "wifiModeEnable": "Включить",
   "wifiModeRules": "Правила режима SSID",
   "wifiModeFallback": "Режим по умолчанию",
   "currentSsid": "Текущий SSID Wi-Fi",

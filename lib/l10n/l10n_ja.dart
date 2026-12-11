@@ -3329,6 +3329,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wifiMode => 'Wi-Fi によるモード切替';
 
   @override
+  String get wifiModeEnable => '有効にする';
+
+  @override
   String get wifiModeRules => 'SSID モードルール';
 
   @override

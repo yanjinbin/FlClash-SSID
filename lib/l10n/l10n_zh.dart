@@ -3293,6 +3293,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wifiMode => '按 Wi-Fi 切换模式';
 
   @override
+  String get wifiModeEnable => '启用';
+
+  @override
   String get wifiModeRules => 'SSID 模式规则';
 
   @override

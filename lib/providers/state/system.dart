@@ -88,6 +88,12 @@ TrayState trayState(Ref ref) {
   final safeMode = ref.watch(safeModeProvider);
   final suspended = ref.watch(suspendProvider);
   final hotKeys = _trayHotKeys(ref);
+  // Watching the SSID here is what puts it in the menu and what rebuilds the
+  // menu when the user joins another network.
+  final currentSSID = ref.watch(currentSSIDProvider);
+  final wifiModeEnabled = ref.watch(
+    wifiModeSettingProvider.select((state) => state.enabled),
+  );
 
   return TrayState(
     mode: clashConfig.mode,
@@ -104,6 +110,8 @@ TrayState trayState(Ref ref) {
     monochromeTrayIcon: appSetting.monochromeTrayIcon,
     safeMode: safeMode,
     hotKeys: hotKeys,
+    currentSSID: currentSSID,
+    wifiModeEnabled: wifiModeEnabled,
   );
 }
 

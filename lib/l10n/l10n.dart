@@ -6222,6 +6222,12 @@ abstract class AppLocalizations {
   /// **'Wi-Fi mode switching'**
   String get wifiMode;
 
+  /// No description provided for @wifiModeEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get wifiModeEnable;
+
   /// No description provided for @wifiModeRules.
   ///
   /// In en, this message translates to:

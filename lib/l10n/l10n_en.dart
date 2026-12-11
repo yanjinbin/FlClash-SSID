@@ -3506,6 +3506,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wifiMode => 'Wi-Fi mode switching';
 
   @override
+  String get wifiModeEnable => 'Enable';
+
+  @override
   String get wifiModeRules => 'SSID mode rules';
 
   @override

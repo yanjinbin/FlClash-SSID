@@ -3544,6 +3544,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wifiMode => 'Mode selon le Wi-Fi';
 
   @override
+  String get wifiModeEnable => 'Activer';
+
+  @override
   String get wifiModeRules => 'Règles de mode SSID';
 
   @override

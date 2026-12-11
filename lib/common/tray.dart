@@ -188,6 +188,7 @@ class AppTray implements TrayPort {
             setupAction.changeMode(mode);
           },
         ),
+      if (isMacOS) _buildWifiModeMenu(trayState: trayState, read: read),
       const TrayMenuSeparator(),
       if (isMacOS) ..._buildGroupMenu(trayState: trayState, read: read),
       if (trayState.isStart) ...[
@@ -218,6 +219,39 @@ class AppTray implements TrayPort {
       const TrayMenuSeparator(),
       exitItem,
     ];
+  }
+
+  /// Shares the Wi-Fi mode card's per-SSID rules, scoped to the current network.
+  TrayMenuSubmenu _buildWifiModeMenu({
+    required TrayState trayState,
+    required ProviderReader read,
+  }) {
+    final appLocalizations = currentAppLocalizations;
+    final setupAction = read(setupActionProvider.notifier);
+    final ssid = trayState.currentSSID;
+    final enabled = trayState.wifiModeEnabled;
+    final applies = enabled && ssid != null;
+    return TrayMenuSubmenu(
+      label: appLocalizations.wifiMode,
+      detail: ssid,
+      items: [
+        TrayMenuCheckbox(
+          label: appLocalizations.wifiModeEnable,
+          checked: enabled,
+          onSelected: () => setupAction.setWifiModeEnabled(!enabled),
+        ),
+        const TrayMenuSeparator(),
+        for (final mode in Mode.values)
+          TrayMenuCheckbox(
+            label: mode.label,
+            checked: applies && mode == trayState.mode,
+            enabled: applies,
+            onSelected: ssid == null
+                ? null
+                : () => setupAction.setWifiModeRule(ssid, mode),
+          ),
+      ],
+    );
   }
 
   String? _shortcut(TrayState trayState, HotAction action) {
