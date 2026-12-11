@@ -558,6 +558,13 @@ jobs:
         if: startsWith(matrix.os, 'windows')
         run: git config --global core.longpaths true
 
+      # The Windows images ship no unzip, and flutter-action needs it whenever
+      # the SDK cache misses and it has to unpack the archive itself.
+      - name: Install unzip (Windows)
+        if: startsWith(matrix.os, 'windows')
+        shell: bash
+        run: command -v unzip >/dev/null 2>&1 || choco install unzip -y --no-progress
+
       # Stable publishes no Windows or Linux arm64 archive; master makes the action
       # clone the SDK at the pinned tag and let it fetch the host's own Dart SDK.
       - name: Setup Flutter
