@@ -19,8 +19,13 @@ spec_macros:
   - '%global debug_package %{nil}'
   - '%global __os_install_post %{nil}'
 
+# The app starts at boot by default, so the install writes the autostart entry
+# before the first launch; from then on the app's own toggle owns this file.
 postinstall_scripts:
   - 'update-desktop-database %{_datadir}/applications &> /dev/null || :'
+  - 'autostart_user="${SUDO_USER:-}"'
+  - 'if [ -z "$autostart_user" ] && [ -n "${PKEXEC_UID:-}" ]; then autostart_user="$(id -un "$PKEXEC_UID" 2>/dev/null || true)"; fi'
+  - 'if [ -n "$autostart_user" ] && [ "$autostart_user" != root ]; then autostart_home="$(getent passwd "$autostart_user" | cut -d: -f6)"; if [ -d "$autostart_home" ]; then mkdir -p "$autostart_home/.config/autostart" && printf "[Desktop Entry]\nType=Application\nName=FlClash\nComment=FlClash startup script\nExec=/usr/bin/FlClash\nStartupNotify=false\nTerminal=false\n" > "$autostart_home/.config/autostart/FlClash.desktop" && chown -R "$autostart_user" "$autostart_home/.config/autostart/FlClash.desktop"; fi; fi'
 
 # The Helper unit is written on demand by the app, not at install time, so only
 # its teardown belongs here; the binary is already gone when %postun runs.
@@ -29,6 +34,9 @@ postuninstall_scripts:
   - 'systemctl disable --now flclash-helper.service >/dev/null 2>&1 || true'
   - 'rm -f /etc/systemd/system/flclash-helper.service'
   - 'systemctl daemon-reload >/dev/null 2>&1 || true'
+  - 'autostart_user="${SUDO_USER:-}"'
+  - 'if [ -z "$autostart_user" ] && [ -n "${PKEXEC_UID:-}" ]; then autostart_user="$(id -un "$PKEXEC_UID" 2>/dev/null || true)"; fi'
+  - 'if [ -n "$autostart_user" ] && [ "$autostart_user" != root ]; then rm -f "$(getent passwd "$autostart_user" | cut -d: -f6)/.config/autostart/FlClash.desktop"; fi'
 
 supported_mime_type:
   - x-scheme-handler/clash

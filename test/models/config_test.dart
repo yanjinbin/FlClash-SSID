@@ -150,7 +150,7 @@ void main() {
         AppSettingProps.fromJson,
       );
       expect(restored.onlyStatisticsProxy, false);
-      expect(restored.autoLaunch, false);
+      expect(restored.autoLaunch, true);
       expect(restored.silentLaunch, false);
       expect(restored.autoRun, false);
       expect(restored.openLogs, false);

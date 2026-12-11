@@ -24,7 +24,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
   onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? false,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
-  autoLaunch: json['autoLaunch'] as bool? ?? false,
+  autoLaunch: json['autoLaunch'] as bool? ?? true,
   silentLaunch: json['silentLaunch'] as bool? ?? false,
   autoRun: json['autoRun'] as bool? ?? false,
   openLogs: json['openLogs'] as bool? ?? false,

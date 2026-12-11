@@ -99,6 +99,14 @@ begin
   Result := Pos(Lowercase(AddBackslash(ExpandConstant('{app}'))), Lowercase(Value)) > 0;
 end;
 
+// The settings file is shared_preferences.json in this folder; one that exists
+// means the user already ran the app and may have turned auto-start off, so
+// only a fresh install is authorized here.
+function ShouldAuthorizeAutostart: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{userappdata}\com.follow\clash\shared_preferences.json'));
+end;
+
 // The value name is appName, which DISPLAY_NAME follows, and the schemes are
 // protocolSchemes, both in lib/common.
 procedure RemoveUserRegistrations;
@@ -185,6 +193,15 @@ Source: "{{SOURCE_DIR}}\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 [Icons]
 Name: "{autoprograms}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"
 Name: "{autodesktop}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"; Tasks: desktopicon
+
+; The app starts at boot by default, so a fresh install authorizes it here
+; rather than waiting for the first launch. StartupApproved carries the odd
+; first byte Windows' Task Manager writes for a disabled entry, so the value
+; below is the enabled one, matching STARTUP_APPROVED_ENABLED in rust_api.
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{{DISPLAY_NAME}}"; ValueData: "{app}\{{EXECUTABLE_NAME}}"; Check: ShouldAuthorizeAutostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: binary; ValueName: "{{DISPLAY_NAME}}"; ValueData: "02,00,00,00,00,00,00,00,00,00,00,00"; Check: ShouldAuthorizeAutostart
+
 [Run]
 Filename: "{app}\\{{EXECUTABLE_NAME}}"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: runascurrentuser nowait postinstall skipifsilent
 Filename: "{app}\\{{EXECUTABLE_NAME}}"; Flags: runascurrentuser nowait; Check: IsAppUpdate
