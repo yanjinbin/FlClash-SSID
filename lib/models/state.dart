@@ -209,6 +209,7 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     @Default(false) bool bypassPrivateRoute,
     required bool appendSystemDns,
     String? defaultTunDnsMode,
+    @Default(false) bool defaultTunStrictRoute,
     required List<ProxyGroup> proxyGroups,
     required List<Rule> rules,
     required List<Rule> addedRules,

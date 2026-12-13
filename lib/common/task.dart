@@ -264,6 +264,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       when tun['dns-mode'] == null || tun['dns-mode'] == '') {
     tun['dns-mode'] = mode;
   }
+  if (data.defaultTunStrictRoute && tun['strict-route'] == null) {
+    tun['strict-route'] = true;
+  }
   rawConfig['tun'] = tun;
   rawConfig['geo-auto-update'] = realPatchConfig.geoAutoUpdate;
   rawConfig['geo-update-interval'] = realPatchConfig.geoUpdateInterval;

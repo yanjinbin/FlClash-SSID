@@ -91,7 +91,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 8;
+  static const upgradeVersion = 9;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -102,6 +102,7 @@ class Migration {
     6: _fixFormerDefaultHosts,
     7: _hideIntranetIp,
     8: _keepProxyOrder,
+    9: _hardenVpnDefaults,
   };
 
   Future<Config> run() async {
@@ -308,6 +309,14 @@ Config _keepProxyOrder(Config config) =>
     config.proxiesStyleProps.sortType == ProxiesSortType.delay
     ? config.copyWith.proxiesStyleProps(sortType: ProxiesSortType.none)
     : config;
+
+Config _hardenVpnDefaults(Config config) => config.copyWith(
+  vpnProps: config.vpnProps.copyWith(
+    ipv6: true,
+    allowBypass: false,
+    dnsHijacking: true,
+  ),
+);
 
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;

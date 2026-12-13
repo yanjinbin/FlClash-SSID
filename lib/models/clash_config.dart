@@ -28,7 +28,7 @@ const baselineDnsOverrideKeys = {
 const baselineDns = Dns(
   enable: true,
   enhancedMode: DnsMode.fakeIp,
-  nameserver: ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
+  nameserver: ['https://223.5.5.5/dns-query', 'https://1.12.12.12/dns-query'],
 );
 const defaultGeoXUrl = {
   GeoResource.MMDB:

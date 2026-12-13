@@ -458,6 +458,35 @@ void main() {
         expect(await upgrade(8, 'delay'), ProxiesSortType.delay);
       });
 
+      test('hardens VPN leak-protection defaults once', () async {
+        Future<VpnProps> upgrade(int from) async {
+          final store = _FakeMigrationStore(
+            configMap: _createConfigMap()
+              ..['vpnProps'] = {
+                'enable': true,
+                'systemProxy': true,
+                'ipv6': false,
+                'allowBypass': true,
+                'dnsHijacking': false,
+              },
+            version: Migration.currentVersion,
+            upgradeVersion: from,
+          );
+          final config = await Migration(store: store).run();
+          return config.vpnProps;
+        }
+
+        final hardened = await upgrade(8);
+        expect(hardened.ipv6, isTrue);
+        expect(hardened.allowBypass, isFalse);
+        expect(hardened.dnsHijacking, isTrue);
+
+        final untouched = await upgrade(9);
+        expect(untouched.ipv6, isFalse);
+        expect(untouched.allowBypass, isTrue);
+        expect(untouched.dnsHijacking, isFalse);
+      });
+
       test('a new install only records it', () async {
         final store = _FakeMigrationStore(
           configMap: null,

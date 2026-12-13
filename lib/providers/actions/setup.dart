@@ -683,6 +683,7 @@ class SetupAction extends _$SetupAction {
         // auto-route everywhere but macOS, where native does it through a
         // dynamic store entry that configd drops when the Core exits.
         defaultTunDnsMode: system.isMacOS ? 'native' : null,
+        defaultTunStrictRoute: system.isWindows || system.isLinux,
         addedRules: setupState.addedRules,
         defaultUA: defaultUA,
         authentication: networkSetting.authentication.credentials,

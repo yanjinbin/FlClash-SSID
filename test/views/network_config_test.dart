@@ -44,7 +44,6 @@ final _toggleCases = <_ToggleCase>[
     'allow bypass',
     const AllowBypassItem(),
     (c) => c.read(vpnSettingProvider).allowBypass,
-    initial: true,
   ),
   _ToggleCase(
     'vpn system proxy',
@@ -57,11 +56,17 @@ final _toggleCases = <_ToggleCase>[
     const SystemProxyItem(),
     (c) => c.read(networkSettingProvider).systemProxy,
   ),
-  _ToggleCase('ipv6', const Ipv6Item(), (c) => c.read(vpnSettingProvider).ipv6),
+  _ToggleCase(
+    'ipv6',
+    const Ipv6Item(),
+    (c) => c.read(vpnSettingProvider).ipv6,
+    initial: true,
+  ),
   _ToggleCase(
     'dns hijacking',
     const DNSHijackingItem(),
     (c) => c.read(vpnSettingProvider).dnsHijacking,
+    initial: true,
   ),
   _ToggleCase(
     'bypass private route',

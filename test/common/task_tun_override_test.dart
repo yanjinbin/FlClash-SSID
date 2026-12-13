@@ -22,6 +22,7 @@ Future<YamlMap> _tunOf({
   ProfileOverrides overrides = _overrides,
   bool bypassPrivateRoute = false,
   String? defaultTunDnsMode,
+  bool defaultTunStrictRoute = false,
 }) async {
   final result = await makeRealProfileTask(
     MakeRealProfileState(
@@ -33,6 +34,7 @@ Future<YamlMap> _tunOf({
       bypassPrivateRoute: bypassPrivateRoute,
       appendSystemDns: false,
       defaultTunDnsMode: defaultTunDnsMode,
+      defaultTunStrictRoute: defaultTunStrictRoute,
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
@@ -64,6 +66,30 @@ void main() {
     expect(blank['dns-mode'], 'native');
     expect(picked['dns-mode'], 'disabled');
     expect(untouched.containsKey('dns-mode'), isFalse);
+  });
+
+  test('fills strict-route only where the profile leaves it', () async {
+    final filled = await _tunOf(rawConfig: {}, defaultTunStrictRoute: true);
+    final profileDisabled = await _tunOf(
+      rawConfig: {
+        'tun': {'strict-route': false},
+      },
+      defaultTunStrictRoute: true,
+    );
+    final overridden = await _tunOf(
+      rawConfig: {},
+      overrides: const ProfileOverrides(
+        tun: ProfileTun(strictRoute: false),
+        tunOverrideKeys: {TunOverrideKey.strictRoute},
+      ),
+      defaultTunStrictRoute: true,
+    );
+    final untouched = await _tunOf(rawConfig: {});
+
+    expect(filled['strict-route'], isTrue);
+    expect(profileDisabled['strict-route'], isFalse);
+    expect(overridden['strict-route'], isFalse);
+    expect(untouched.containsKey('strict-route'), isFalse);
   });
 
   test('writes the selected keys beside the network settings', () async {

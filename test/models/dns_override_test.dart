@@ -189,7 +189,10 @@ void main() {
       expect(baselineDns.overrideJson(baselineDnsOverrideKeys), {
         'enable': true,
         'enhanced-mode': 'fake-ip',
-        'nameserver': baselineDns.nameserver,
+        'nameserver': [
+          'https://223.5.5.5/dns-query',
+          'https://1.12.12.12/dns-query',
+        ],
       });
     });
 
