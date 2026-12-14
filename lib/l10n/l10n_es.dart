@@ -566,6 +566,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zashboardDesc => '🌐 Gestiona y cambia nodos en el panel web';
 
   @override
+  String get resetProxyGroups => 'Restablecer grupos';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 Restablecer ahora';
+
+  @override
+  String get resettingProxyGroups => 'Restableciendo...';
+
+  @override
+  String get resetProxyGroupsDesc =>
+      'Restablecer todos los grupos al primer nodo';
+
+  @override
+  String get resetProxyGroupsSuccessTip =>
+      'Selecciones de grupos restablecidas por defecto';
+
+  @override
+  String get resetProxyGroupsFailedTip =>
+      'Error al restablecer algunos grupos de proxy';
+
+  @override
   String get ipv6Desc =>
       'El tráfico IPv6 solo se recibe mientras IPv6 esté activado.';
 

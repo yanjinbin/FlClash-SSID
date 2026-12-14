@@ -535,6 +535,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zashboardDesc => '🌐 Web 面板管理与切换节点';
 
   @override
+  String get resetProxyGroups => '重置代理组';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 一键重置';
+
+  @override
+  String get resettingProxyGroups => '正在重置...';
+
+  @override
+  String get resetProxyGroupsDesc => '重置所有代理组选择为第 1 个默认节点';
+
+  @override
+  String get resetProxyGroupsSuccessTip => '已重置代理组选择为默认第 1 个';
+
+  @override
+  String get resetProxyGroupsFailedTip => '部分代理组选择重置失败';
+
+  @override
   String get ipv6Desc => '开启 IPv6 后才会接收 IPv6 流量。';
 
   @override

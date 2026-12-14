@@ -541,6 +541,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get zashboardDesc => '🌐 Web パネルでノードを管理・切替';
 
   @override
+  String get resetProxyGroups => 'プロキシグループをリセット';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 今すぐリセット';
+
+  @override
+  String get resettingProxyGroups => 'リセット中...';
+
+  @override
+  String get resetProxyGroupsDesc => 'すべてのプロキシグループを先頭のノードに戻す';
+
+  @override
+  String get resetProxyGroupsSuccessTip => 'プロキシグループの選択を初期状態に戻しました';
+
+  @override
+  String get resetProxyGroupsFailedTip => '一部のプロキシグループのリセットに失敗しました';
+
+  @override
   String get ipv6Desc => 'IPv6 トラフィックは IPv6 が有効なときだけ受信します。';
 
   @override

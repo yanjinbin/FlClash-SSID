@@ -20,6 +20,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.connectionStats => const ConnectionStatsCard(),
     DashboardWidget.intranetIp => const IntranetIpCard(),
     DashboardWidget.zashboard => const ZashboardCard(),
+    DashboardWidget.resetProxyGroups => const ResetProxyGroupsCard(),
     DashboardWidget.memoryInfo => const MemoryInfo(),
   };
 
@@ -38,6 +39,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.connectionStats => AppGlyphs.connections,
     DashboardWidget.intranetIp => AppGlyphs.devices,
     DashboardWidget.zashboard => AppGlyphs.openExternal,
+    DashboardWidget.resetProxyGroups => AppGlyphs.reset,
     DashboardWidget.memoryInfo => AppGlyphs.memory,
   };
 
@@ -58,6 +60,7 @@ extension DashboardWidgetView on DashboardWidget {
       DashboardWidget.connectionStats => appLocalizations.connectionStats,
       DashboardWidget.intranetIp => appLocalizations.intranetIP,
       DashboardWidget.zashboard => appLocalizations.openZashboard,
+      DashboardWidget.resetProxyGroups => appLocalizations.resetProxyGroups,
       DashboardWidget.memoryInfo => appLocalizations.memoryInfo,
     };
   }
@@ -67,6 +70,7 @@ extension DashboardWidgetView on DashboardWidget {
     return switch (this) {
       DashboardWidget.currentOutbound => appLocalizations.currentOutboundDesc,
       DashboardWidget.zashboard => appLocalizations.zashboardDesc,
+      DashboardWidget.resetProxyGroups => appLocalizations.resetProxyGroupsDesc,
       DashboardWidget.connectionStats => appLocalizations.connectionStatsDesc,
       DashboardWidget.memoryInfo => appLocalizations.memoryInfoDesc,
       _ => null,

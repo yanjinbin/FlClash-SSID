@@ -104,6 +104,7 @@ void main() {
     final mode = rectOf(tester, OutboundModeBar);
     final tun = tester.getRect(find.byType(NetworkTakeoverTile));
     final zashboard = rectOf(tester, ZashboardCard);
+    final resetProxyGroups = rectOf(tester, ResetProxyGroupsCard);
     final profile = rectOf(tester, ProfilesCard);
     final service = rectOf(tester, ServiceStatusCard);
     final memory = rectOf(tester, MemoryInfo);
@@ -128,12 +129,15 @@ void main() {
     expect(zashboard.top, service.bottom + 16);
     expect(zashboard.height, 176);
     expect(zashboard.width, closeTo(upload.width, 0.01));
+    expect(resetProxyGroups.top, zashboard.top);
+    expect(resetProxyGroups.left, closeTo(zashboard.right + 16, 0.01));
+    expect(resetProxyGroups.width, closeTo(upload.width, 0.01));
     expect(profile.top, zashboard.top);
-    expect(profile.left, closeTo(zashboard.right + 16, 0.01));
+    expect(profile.left, closeTo(resetProxyGroups.right + 16, 0.01));
     expect(profile.width, closeTo(upload.width, 0.01));
     expect(memory.top, profile.top);
     expect(memory.left, closeTo(profile.right + 16, 0.01));
-    expect(memory.width, closeTo(current.width, 0.01));
+    expect(memory.width, closeTo(upload.width, 0.01));
     expect(find.byType(IntranetIpCard), findsNothing);
     expect(wifi.top, profile.bottom + 16);
     expect(wifi.height, 144);
@@ -159,12 +163,14 @@ void main() {
 
     final upload = rectOf(tester, SpeedCard);
     final zashboard = rectOf(tester, ZashboardCard);
+    final resetProxyGroups = rectOf(tester, ResetProxyGroupsCard);
     final allowLan = rectOf(tester, AllowLanCard);
     final intranet = rectOf(tester, IntranetIpCard);
     final profile = rectOf(tester, ProfilesCard);
     final memory = rectOf(tester, MemoryInfo);
     expect(find.byType(NetworkTakeoverTile), findsNWidgets(2));
     expect(zashboard.width, closeTo(upload.width, 0.01));
+    expect(resetProxyGroups.width, closeTo(upload.width, 0.01));
     expect(allowLan.width, closeTo(upload.width, 0.01));
     expect(intranet.width, closeTo(upload.width, 0.01));
     expect(profile.width, closeTo(upload.width, 0.01));
@@ -387,14 +393,18 @@ void main() {
     expect(service.top, tun.bottom + gap);
     expect(service.width, current.width);
     final zashboard = rectOf(tester, ZashboardCard);
+    final resetProxyGroups = rectOf(tester, ResetProxyGroupsCard);
     expect(zashboard.top, service.bottom + gap);
     expect(zashboard.width, closeTo(upload.width, 0.01));
-    expect(profile.top, zashboard.top);
-    expect(profile.left, closeTo(zashboard.right + gap, 0.01));
+    expect(resetProxyGroups.top, zashboard.top);
+    expect(resetProxyGroups.left, closeTo(zashboard.right + gap, 0.01));
+    expect(resetProxyGroups.width, closeTo(upload.width, 0.01));
+    expect(profile.top, zashboard.bottom + gap);
     expect(profile.width, closeTo(upload.width, 0.01));
     final memory = rectOf(tester, MemoryInfo);
-    expect(memory.top, profile.bottom + gap);
-    expect(memory.width, current.width);
+    expect(memory.top, profile.top);
+    expect(memory.left, closeTo(profile.right + gap, 0.01));
+    expect(memory.width, closeTo(upload.width, 0.01));
     expect(find.byType(OutboundModeCard), findsNothing);
     expect(tester.takeException(), isNull);
 

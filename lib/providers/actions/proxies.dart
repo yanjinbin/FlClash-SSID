@@ -223,6 +223,67 @@ class ProxiesAction extends _$ProxiesAction {
     ref.read(routeTrackerProvider.notifier).markPicked();
   }
 
+  Future<bool> resetProxyGroups() async {
+    var groups = ref.read(groupsProvider);
+    if (groups.isEmpty) {
+      await updateGroups();
+      groups = ref.read(groupsProvider);
+    }
+    final targetGroups = [
+      for (final group in groups)
+        if (group.type == GroupType.Selector || group.type.isComputedSelected)
+          group,
+    ];
+    final resetGroups = <String>{};
+    var anyChanged = false;
+    var failed = false;
+    for (final group in targetGroups) {
+      debouncer.cancel((FunctionTag.changeProxy, group.name));
+      _pendingSelectedRollback.remove(group.name);
+      try {
+        final result = await _core.changeProxy(
+          ChangeProxyParams(groupName: group.name, proxyName: ''),
+        );
+        if (result.message.isNotEmpty) {
+          throw MessageException(result.message);
+        }
+        resetGroups.add(group.name);
+        if (result.changed) {
+          anyChanged = true;
+        }
+      } catch (error) {
+        failed = true;
+        commonPrint.log(
+          'resetProxyGroups(${group.name}) failed: $error',
+          logLevel: coreFailureLogLevel(error),
+        );
+      }
+    }
+    final profilesAction = ref.read(profilesActionProvider.notifier);
+    if (!failed) {
+      profilesAction.clearCurrentSelectedMap();
+    } else if (resetGroups.isNotEmpty) {
+      profilesAction.clearCurrentSelectedMap(resetGroups);
+    }
+    if (anyChanged) {
+      try {
+        if (ref.read(appSettingProvider).closeConnections) {
+          await _core.closeConnections();
+        } else {
+          await _core.resetConnections();
+        }
+      } catch (error) {
+        commonPrint.log(
+          'resetProxyGroups connection reset failed: $error',
+          logLevel: coreFailureLogLevel(error),
+        );
+      }
+      ref.read(routeTrackerProvider.notifier).markPicked();
+    }
+    await updateGroups();
+    return !failed;
+  }
+
   Future<void> updateProvider(
     ExternalProvider provider, {
     bool showLoading = false,

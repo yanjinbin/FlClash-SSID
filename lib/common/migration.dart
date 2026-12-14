@@ -91,7 +91,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 10;
+  static const upgradeVersion = 11;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -104,6 +104,7 @@ class Migration {
     8: _keepProxyOrder,
     9: _hardenVpnDefaults,
     10: _enableLocalZashboard,
+    11: _addResetProxyGroupsCard,
   };
 
   Future<Config> run() async {
@@ -331,6 +332,18 @@ Config _enableLocalZashboard(Config config) {
     patchClashConfig: config.patchClashConfig
         .copyWith(externalController: ExternalControllerStatus.open)
         .ensureControllerSecret(),
+  );
+}
+
+Config _addResetProxyGroupsCard(Config config) {
+  final widgets = config.appSettingProps.dashboardWidgets;
+  if (widgets.contains(DashboardWidget.resetProxyGroups)) {
+    return config;
+  }
+  return config.copyWith(
+    appSettingProps: config.appSettingProps.copyWith(
+      dashboardWidgets: [...widgets, DashboardWidget.resetProxyGroups],
+    ),
   );
 }
 

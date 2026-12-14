@@ -37,6 +37,25 @@ class ProfilesAction extends _$ProfilesAction {
         .put(profile.copyWith(selectedMap: selectedMap));
   }
 
+  void clearCurrentSelectedMap([Set<String>? groupNames]) {
+    final currentProfile = ref.read(currentProfileProvider);
+    if (currentProfile == null || currentProfile.selectedMap.isEmpty) {
+      return;
+    }
+    final nextSelectedMap = groupNames == null
+        ? const <String, String>{}
+        : {
+            for (final entry in currentProfile.selectedMap.entries)
+              if (!groupNames.contains(entry.key)) entry.key: entry.value,
+          };
+    if (nextSelectedMap.length == currentProfile.selectedMap.length) {
+      return;
+    }
+    ref
+        .read(profilesProvider.notifier)
+        .put(currentProfile.copyWith(selectedMap: nextSelectedMap));
+  }
+
   Future<void> deleteProfile(int id) async {
     await ref.read(profilesProvider.notifier).del(id);
     await clearEffect(id);

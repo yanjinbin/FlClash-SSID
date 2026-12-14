@@ -558,6 +558,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zashboardDesc => '🌐 Manage and switch nodes in web panel';
 
   @override
+  String get resetProxyGroups => 'Reset Proxy Groups';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 Reset Now';
+
+  @override
+  String get resettingProxyGroups => 'Resetting...';
+
+  @override
+  String get resetProxyGroupsDesc => 'Reset all proxy groups to their 1st node';
+
+  @override
+  String get resetProxyGroupsSuccessTip =>
+      'Proxy group selections reset to default';
+
+  @override
+  String get resetProxyGroupsFailedTip =>
+      'Failed to reset some proxy group selections';
+
+  @override
   String get ipv6Desc => 'IPv6 traffic is received only while IPv6 is on.';
 
   @override

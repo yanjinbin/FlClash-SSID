@@ -197,6 +197,7 @@ class _DesktopDashboard extends ConsumerWidget {
     final middle = [
       for (final widget in const [
         DashboardWidget.zashboard,
+        DashboardWidget.resetProxyGroups,
         DashboardWidget.allowLan,
         DashboardWidget.intranetIp,
         DashboardWidget.profiles,
@@ -278,6 +279,10 @@ class _DesktopDashboard extends ConsumerWidget {
           ),
           DashboardWidget.allowLan => (middleSpan, const AllowLanCard()),
           DashboardWidget.zashboard => (middleSpan, const ZashboardCard()),
+          DashboardWidget.resetProxyGroups => (
+            middleSpan,
+            const ResetProxyGroupsCard(),
+          ),
           DashboardWidget.intranetIp => (middleSpan, const IntranetIpCard()),
           DashboardWidget.profiles => (middleSpan, const ProfilesCard()),
           DashboardWidget.memoryInfo => (middleSpan, const MemoryInfo()),

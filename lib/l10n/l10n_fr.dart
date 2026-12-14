@@ -566,6 +566,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get zashboardDesc => '🌐 Gérer et changer de nœud via le panneau web';
 
   @override
+  String get resetProxyGroups => 'Réinitialiser les groupes';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 Réinitialiser';
+
+  @override
+  String get resettingProxyGroups => 'Réinitialisation...';
+
+  @override
+  String get resetProxyGroupsDesc =>
+      'Réinitialiser tous les groupes sur le 1er nœud';
+
+  @override
+  String get resetProxyGroupsSuccessTip =>
+      'Sélections des groupes réinitialisées par défaut';
+
+  @override
+  String get resetProxyGroupsFailedTip =>
+      'Échec de la réinitialisation de certains groupes';
+
+  @override
   String get ipv6Desc => 'Le trafic IPv6 n’est reçu que si IPv6 est activé.';
 
   @override

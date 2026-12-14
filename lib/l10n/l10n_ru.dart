@@ -556,6 +556,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get zashboardDesc => '🌐 Управление и переключение узлов в веб-панели';
 
   @override
+  String get resetProxyGroups => 'Сброс прокси-групп';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 Сбросить сейчас';
+
+  @override
+  String get resettingProxyGroups => 'Сброс...';
+
+  @override
+  String get resetProxyGroupsDesc =>
+      'Сбросить выбор всех прокси-групп на 1-й узел';
+
+  @override
+  String get resetProxyGroupsSuccessTip =>
+      'Выбор прокси-групп сброшен по умолчанию';
+
+  @override
+  String get resetProxyGroupsFailedTip =>
+      'Не удалось сбросить выбор некоторых прокси-групп';
+
+  @override
   String get ipv6Desc => 'Трафик IPv6 принимается, только когда IPv6 включён.';
 
   @override

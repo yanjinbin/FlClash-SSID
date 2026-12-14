@@ -1143,6 +1143,42 @@ abstract class AppLocalizations {
   /// **'🌐 Manage and switch nodes in web panel'**
   String get zashboardDesc;
 
+  /// No description provided for @resetProxyGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Proxy Groups'**
+  String get resetProxyGroups;
+
+  /// No description provided for @resetProxyGroupsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'🔄 Reset Now'**
+  String get resetProxyGroupsAction;
+
+  /// No description provided for @resettingProxyGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting...'**
+  String get resettingProxyGroups;
+
+  /// No description provided for @resetProxyGroupsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all proxy groups to their 1st node'**
+  String get resetProxyGroupsDesc;
+
+  /// No description provided for @resetProxyGroupsSuccessTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy group selections reset to default'**
+  String get resetProxyGroupsSuccessTip;
+
+  /// No description provided for @resetProxyGroupsFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reset some proxy group selections'**
+  String get resetProxyGroupsFailedTip;
+
   /// No description provided for @ipv6Desc.
   ///
   /// In en, this message translates to:

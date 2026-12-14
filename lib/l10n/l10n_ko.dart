@@ -541,6 +541,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get zashboardDesc => '🌐 웹 패널에서 노드 관리 및 전환';
 
   @override
+  String get resetProxyGroups => '프록시 그룹 초기화';
+
+  @override
+  String get resetProxyGroupsAction => '🔄 바로 초기화';
+
+  @override
+  String get resettingProxyGroups => '초기화 중...';
+
+  @override
+  String get resetProxyGroupsDesc => '모든 프록시 그룹을 첫 번째 기본 노드로 초기화';
+
+  @override
+  String get resetProxyGroupsSuccessTip => '프록시 그룹 선택이 기본값으로 초기화되었습니다';
+
+  @override
+  String get resetProxyGroupsFailedTip => '일부 프록시 그룹 선택 초기화에 실패했습니다';
+
+  @override
   String get ipv6Desc => 'IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.';
 
   @override

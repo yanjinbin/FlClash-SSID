@@ -327,6 +327,7 @@ void main() {
           DashboardWidget.currentOutbound,
           DashboardWidget.profiles,
           DashboardWidget.zashboard,
+          DashboardWidget.resetProxyGroups,
         ]);
       });
 
@@ -439,6 +440,7 @@ void main() {
           DashboardWidget.currentOutbound,
           DashboardWidget.tun,
           DashboardWidget.zashboard,
+          DashboardWidget.resetProxyGroups,
         ]);
         expect(await upgrade(7), contains(DashboardWidget.intranetIp));
       });
@@ -493,6 +495,32 @@ void main() {
         expect(
           alreadyCurrent.appSettingProps.dashboardWidgets,
           isNot(contains(DashboardWidget.zashboard)),
+        );
+      });
+
+      test('adds resetProxyGroups card once', () async {
+        Future<Config> upgrade(int from) async {
+          final store = _FakeMigrationStore(
+            configMap: _createConfigMap()
+              ..['appSettingProps'] = {
+                'dashboardWidgets': ['currentOutbound', 'profiles'],
+              },
+            version: Migration.currentVersion,
+            upgradeVersion: from,
+          );
+          return Migration(store: store).run();
+        }
+
+        final upgraded = await upgrade(10);
+        expect(
+          upgraded.appSettingProps.dashboardWidgets,
+          contains(DashboardWidget.resetProxyGroups),
+        );
+
+        final alreadyCurrent = await upgrade(11);
+        expect(
+          alreadyCurrent.appSettingProps.dashboardWidgets,
+          isNot(contains(DashboardWidget.resetProxyGroups)),
         );
       });
 
