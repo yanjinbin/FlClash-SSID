@@ -190,7 +190,6 @@ class _DesktopDashboard extends ConsumerWidget {
         DashboardWidget.outboundMode,
         DashboardWidget.systemProxy,
         DashboardWidget.tun,
-        DashboardWidget.allowLan,
         DashboardWidget.vpnButton,
       ])
         if (shown.contains(widget)) widget,
@@ -198,6 +197,7 @@ class _DesktopDashboard extends ConsumerWidget {
     final middle = [
       for (final widget in const [
         DashboardWidget.zashboard,
+        DashboardWidget.allowLan,
         DashboardWidget.intranetIp,
         DashboardWidget.profiles,
         DashboardWidget.memoryInfo,
@@ -276,10 +276,7 @@ class _DesktopDashboard extends ConsumerWidget {
             1,
             const NetworkTakeoverTile(TakeoverSwitch.tun),
           ),
-          DashboardWidget.allowLan => (
-            1,
-            const NetworkTakeoverTile(TakeoverSwitch.allowLan),
-          ),
+          DashboardWidget.allowLan => (middleSpan, const AllowLanCard()),
           DashboardWidget.zashboard => (middleSpan, const ZashboardCard()),
           DashboardWidget.intranetIp => (middleSpan, const IntranetIpCard()),
           DashboardWidget.profiles => (middleSpan, const ProfilesCard()),

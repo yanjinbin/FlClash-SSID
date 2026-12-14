@@ -64,27 +64,37 @@ void main() {
     );
   });
 
-  testWidgets('shows closed state when external controller is disabled', (
-    tester,
-  ) async {
-    Uri? launched;
-    final previous = launchZashboardUrl;
-    launchZashboardUrl = (uri) async {
-      launched = uri;
-      return true;
-    };
-    addTearDown(() => launchZashboardUrl = previous);
+  testWidgets(
+    'tapping a closed ZashboardCard enables the controller and opens it',
+    (tester) async {
+      Uri? launched;
+      final previous = launchZashboardUrl;
+      launchZashboardUrl = (uri) async {
+        launched = uri;
+        return true;
+      };
+      addTearDown(() => launchZashboardUrl = previous);
 
-    await pumpCard(
-      tester,
-      const PatchClashConfig(
-        externalController: ExternalControllerStatus.close,
-      ),
-    );
+      final container = await pumpCard(
+        tester,
+        const PatchClashConfig(
+          externalController: ExternalControllerStatus.close,
+        ),
+      );
 
-    expect(find.text('Close'), findsOneWidget);
-    await tester.tap(find.byType(ZashboardCard));
-    await tester.pump();
-    expect(launched, isNull);
-  });
+      expect(find.text('Close'), findsOneWidget);
+      await tester.tap(find.byType(ZashboardCard));
+      await tester.pump();
+
+      final config = container.read(patchClashConfigProvider);
+      expect(config.externalController, ExternalControllerStatus.open);
+      expect(config.secret, hasLength(32));
+      expect(
+        launched,
+        Uri.parse(
+          'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090&secret=${config.secret}',
+        ),
+      );
+    },
+  );
 }

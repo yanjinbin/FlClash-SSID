@@ -138,18 +138,21 @@ class _TakeoverCard extends StatelessWidget {
     const metrics = _cardRowMetrics;
     return DashboardCard(
       semanticLabel: _titleOf(context, kind),
-      child: LayoutBuilder(
-        builder: (context, constraints) => _TakeoverRow(
-          kind: kind,
-          metrics: metrics,
-          showIcon: DashboardSwitchRow.iconFits(
-            context,
-            width: constraints.maxWidth,
-            iconSize: metrics.icon,
-            padding: metrics.padding,
-            titles: [
-              for (final kind in TakeoverSwitch.values) _titleOf(context, kind),
-            ],
+      child: Center(
+        child: LayoutBuilder(
+          builder: (context, constraints) => _TakeoverRow(
+            kind: kind,
+            metrics: metrics,
+            showIcon: DashboardSwitchRow.iconFits(
+              context,
+              width: constraints.maxWidth,
+              iconSize: metrics.icon,
+              padding: metrics.padding,
+              titles: [
+                for (final kind in TakeoverSwitch.values)
+                  _titleOf(context, kind),
+              ],
+            ),
           ),
         ),
       ),

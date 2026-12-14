@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -43,9 +45,31 @@ class ZashboardCard extends ConsumerWidget {
       context,
       figure.style,
     ).copyWith(letterSpacing: 0);
+    void handleTap() {
+      if (uri != null) {
+        unawaited(launchZashboardUrl(uri));
+        return;
+      }
+      ref
+          .read(patchClashConfigProvider.notifier)
+          .update(
+            (state) => state
+                .copyWith(externalController: ExternalControllerStatus.open)
+                .ensureControllerSecret(),
+          );
+      final updated = ref.read(patchClashConfigProvider);
+      final nextUri = buildZashboardUri(
+        externalController: updated.externalController,
+        secret: updated.secret,
+      );
+      if (nextUri != null) {
+        unawaited(launchZashboardUrl(nextUri));
+      }
+    }
+
     return DashboardCard(
       semanticLabel: appLocalizations.openZashboard,
-      onTap: uri == null ? null : () => unawaited(launchZashboardUrl(uri)),
+      onTap: handleTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,

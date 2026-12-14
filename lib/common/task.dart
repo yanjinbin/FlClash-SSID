@@ -224,7 +224,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       rawConfig['iptables'] = {'enable': false};
     }
   }
-  rawConfig['external-ui'] = controllerEnabled ? defaultExternalUiPath : '';
+  rawConfig['external-ui'] = data.safeMode ? '' : defaultExternalUiPath;
   switch (realPatchConfig.interfaceNameMode) {
     case InterfaceNameMode.clear:
       rawConfig['interface-name'] = '';
@@ -233,7 +233,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     case InterfaceNameMode.custom:
       rawConfig['interface-name'] = realPatchConfig.interfaceName;
   }
-  rawConfig['external-ui-url'] = controllerEnabled ? defaultExternalUiUrl : '';
+  rawConfig['external-ui-url'] = data.safeMode ? '' : defaultExternalUiUrl;
   rawConfig.addAll(realPatchConfig.generalOverrideJson);
   rawConfig['log-level'] = realPatchConfig.logLevel.name;
   rawConfig['keep-alive-interval'] = realPatchConfig.keepAliveInterval;

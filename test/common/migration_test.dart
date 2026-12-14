@@ -326,6 +326,7 @@ void main() {
         expect(await upgrade(5), [
           DashboardWidget.currentOutbound,
           DashboardWidget.profiles,
+          DashboardWidget.zashboard,
         ]);
       });
 
@@ -437,6 +438,7 @@ void main() {
         expect(await upgrade(6), [
           DashboardWidget.currentOutbound,
           DashboardWidget.tun,
+          DashboardWidget.zashboard,
         ]);
         expect(await upgrade(7), contains(DashboardWidget.intranetIp));
       });
@@ -456,6 +458,42 @@ void main() {
         expect(await upgrade(7, 'delay'), ProxiesSortType.none);
         expect(await upgrade(7, 'name'), ProxiesSortType.name);
         expect(await upgrade(8, 'delay'), ProxiesSortType.delay);
+      });
+
+      test('enables local zashboard controller and card once', () async {
+        Future<Config> upgrade(int from) async {
+          final store = _FakeMigrationStore(
+            configMap: _createConfigMap()
+              ..['appSettingProps'] = {
+                'dashboardWidgets': ['currentOutbound', 'profiles'],
+              }
+              ..['patchClashConfig'] = {'external-controller': ''},
+            version: Migration.currentVersion,
+            upgradeVersion: from,
+          );
+          return Migration(store: store).run();
+        }
+
+        final upgraded = await upgrade(9);
+        expect(
+          upgraded.patchClashConfig.externalController,
+          ExternalControllerStatus.open,
+        );
+        expect(upgraded.patchClashConfig.secret, hasLength(32));
+        expect(
+          upgraded.appSettingProps.dashboardWidgets,
+          contains(DashboardWidget.zashboard),
+        );
+
+        final alreadyCurrent = await upgrade(10);
+        expect(
+          alreadyCurrent.patchClashConfig.externalController,
+          ExternalControllerStatus.close,
+        );
+        expect(
+          alreadyCurrent.appSettingProps.dashboardWidgets,
+          isNot(contains(DashboardWidget.zashboard)),
+        );
       });
 
       test('hardens VPN leak-protection defaults once', () async {

@@ -91,7 +91,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 9;
+  static const upgradeVersion = 10;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -103,6 +103,7 @@ class Migration {
     7: _hideIntranetIp,
     8: _keepProxyOrder,
     9: _hardenVpnDefaults,
+    10: _enableLocalZashboard,
   };
 
   Future<Config> run() async {
@@ -317,6 +318,21 @@ Config _hardenVpnDefaults(Config config) => config.copyWith(
     dnsHijacking: true,
   ),
 );
+
+Config _enableLocalZashboard(Config config) {
+  final widgets = config.appSettingProps.dashboardWidgets;
+  final nextWidgets = widgets.contains(DashboardWidget.zashboard)
+      ? widgets
+      : [...widgets, DashboardWidget.zashboard];
+  return config.copyWith(
+    appSettingProps: config.appSettingProps.copyWith(
+      dashboardWidgets: nextWidgets,
+    ),
+    patchClashConfig: config.patchClashConfig
+        .copyWith(externalController: ExternalControllerStatus.open)
+        .ensureControllerSecret(),
+  );
+}
 
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;

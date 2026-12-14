@@ -159,15 +159,18 @@ void main() {
 
     final upload = rectOf(tester, SpeedCard);
     final zashboard = rectOf(tester, ZashboardCard);
+    final allowLan = rectOf(tester, AllowLanCard);
     final intranet = rectOf(tester, IntranetIpCard);
     final profile = rectOf(tester, ProfilesCard);
     final memory = rectOf(tester, MemoryInfo);
-    expect(find.byType(NetworkTakeoverTile), findsNWidgets(3));
+    expect(find.byType(NetworkTakeoverTile), findsNWidgets(2));
     expect(zashboard.width, closeTo(upload.width, 0.01));
+    expect(allowLan.width, closeTo(upload.width, 0.01));
     expect(intranet.width, closeTo(upload.width, 0.01));
     expect(profile.width, closeTo(upload.width, 0.01));
-    expect(memory.width, closeTo(upload.width, 0.01));
-    expect(memory.top, intranet.top);
+    expect(allowLan.top, intranet.top);
+    expect(intranet.left, closeTo(allowLan.right + 16, 0.01));
+    expect(memory.top, greaterThan(intranet.top));
     expect(tester.takeException(), isNull);
 
     await teardown(tester);

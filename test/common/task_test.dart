@@ -743,16 +743,16 @@ DOMAIN,c.example,REJECT
         ),
       );
       expect(closed['secret'], '');
-      expect(closed['external-ui'], '');
-      expect(closed['external-ui-url'], '');
+      expect(closed['external-ui'], defaultExternalUiPath);
+      expect(closed['external-ui-url'], defaultExternalUiUrl);
       final missingSecret = await build(
         const PatchClashConfig(
           externalController: ExternalControllerStatus.open,
         ),
       );
       expect(missingSecret['external-controller'], '');
-      expect(missingSecret['external-ui'], '');
-      expect(missingSecret['external-ui-url'], '');
+      expect(missingSecret['external-ui'], defaultExternalUiPath);
+      expect(missingSecret['external-ui-url'], defaultExternalUiUrl);
     },
   );
 
