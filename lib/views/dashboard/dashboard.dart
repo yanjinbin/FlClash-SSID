@@ -197,6 +197,7 @@ class _DesktopDashboard extends ConsumerWidget {
     ];
     final middle = [
       for (final widget in const [
+        DashboardWidget.zashboard,
         DashboardWidget.intranetIp,
         DashboardWidget.profiles,
         DashboardWidget.memoryInfo,
@@ -279,6 +280,7 @@ class _DesktopDashboard extends ConsumerWidget {
             1,
             const NetworkTakeoverTile(TakeoverSwitch.allowLan),
           ),
+          DashboardWidget.zashboard => (middleSpan, const ZashboardCard()),
           DashboardWidget.intranetIp => (middleSpan, const IntranetIpCard()),
           DashboardWidget.profiles => (middleSpan, const ProfilesCard()),
           DashboardWidget.memoryInfo => (middleSpan, const MemoryInfo()),

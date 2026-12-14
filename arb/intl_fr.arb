@@ -168,6 +168,7 @@
   "externalController": "Contrôleur externe",
   "externalControllerDesc": "Le contrôleur externe écoute sur le port 9090.",
   "externalControllerSecret": "Secret du contrôleur externe",
+  "openZashboard": "Ouvrir Zashboard",
   "ipv6Desc": "Le trafic IPv6 n’est reçu que si IPv6 est activé.",
   "app": "App",
   "general": "Général",

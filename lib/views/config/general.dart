@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -5,6 +7,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
@@ -203,6 +206,41 @@ class ExternalControllerSecretItem extends ConsumerWidget {
   }
 }
 
+class ZashboardPanelItem extends ConsumerWidget {
+  const ZashboardPanelItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    final controller = ref.watch(
+      patchClashConfigProvider.select(
+        (state) => (
+          externalController: state.externalController,
+          secret: state.secret,
+        ),
+      ),
+    );
+    final uri = buildZashboardUri(
+      externalController: controller.externalController,
+      secret: controller.secret,
+    );
+    if (uri == null) {
+      return const SizedBox.shrink();
+    }
+    return ListItem(
+      title: Text(context.appLocalizations.openZashboard),
+      subtitle: Text(
+        'http://${controller.externalController.value}/ui/',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: const GlyphIcon(AppGlyphs.openExternal),
+      onTap: () {
+        unawaited(launchZashboardUrl(uri));
+      },
+    );
+  }
+}
+
 ConfigToggleItem _clashToggle({
   required ConfigLabel title,
   required bool Function(PatchClashConfig state) select,
@@ -308,7 +346,10 @@ class GeneralView extends ConsumerWidget {
             )
             .ensureControllerSecret(),
       ),
-      if (externalController) const ExternalControllerSecretItem(),
+      if (externalController) ...const [
+        ExternalControllerSecretItem(),
+        ZashboardPanelItem(),
+      ],
       const AuthenticationItem(),
       if (authentication) ...const [
         AuthenticationAccountItem(),

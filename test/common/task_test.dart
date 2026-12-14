@@ -734,15 +734,25 @@ DOMAIN,c.example,REJECT
       );
       expect(open['external-controller'], '127.0.0.1:9090');
       expect(open['secret'], 'from-the-app');
+      expect(open['external-ui'], defaultExternalUiPath);
+      expect(open['external-ui-url'], defaultExternalUiUrl);
 
-      final closed = await build(const PatchClashConfig());
+      final closed = await build(
+        const PatchClashConfig(
+          externalController: ExternalControllerStatus.close,
+        ),
+      );
       expect(closed['secret'], '');
+      expect(closed['external-ui'], '');
+      expect(closed['external-ui-url'], '');
       final missingSecret = await build(
         const PatchClashConfig(
           externalController: ExternalControllerStatus.open,
         ),
       );
       expect(missingSecret['external-controller'], '');
+      expect(missingSecret['external-ui'], '');
+      expect(missingSecret['external-ui-url'], '');
     },
   );
 

@@ -2186,7 +2186,7 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @JsonKey(name: 'geodata-loader')
     GeodataLoader geodataLoader,
     @JsonKey(name: 'global-ua') String? globalUa,
-    @Default(ExternalControllerStatus.close)
+    @Default(ExternalControllerStatus.open)
     @JsonKey(name: 'external-controller')
     ExternalControllerStatus externalController,
     @Default('') String secret,

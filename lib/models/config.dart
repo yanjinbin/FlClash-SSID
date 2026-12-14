@@ -144,6 +144,7 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.tun,
   DashboardWidget.serviceStatus,
   DashboardWidget.wifiMode,
+  DashboardWidget.zashboard,
   DashboardWidget.profiles,
   DashboardWidget.proxyGroups,
   DashboardWidget.connectionStats,

@@ -168,6 +168,7 @@
   "externalController": "外部コントローラー",
   "externalControllerDesc": "外部コントローラーはポート 9090 で待ち受けます。",
   "externalControllerSecret": "外部コントローラーのシークレット",
+  "openZashboard": "Zashboard を開く",
   "ipv6Desc": "IPv6 トラフィックは IPv6 が有効なときだけ受信します。",
   "app": "アプリ",
   "general": "一般",

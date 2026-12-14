@@ -19,6 +19,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.proxyGroups => const ProxyGroupsCard(),
     DashboardWidget.connectionStats => const ConnectionStatsCard(),
     DashboardWidget.intranetIp => const IntranetIpCard(),
+    DashboardWidget.zashboard => const ZashboardCard(),
     DashboardWidget.memoryInfo => const MemoryInfo(),
   };
 
@@ -36,6 +37,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.proxyGroups => AppGlyphs.nodeGroup,
     DashboardWidget.connectionStats => AppGlyphs.connections,
     DashboardWidget.intranetIp => AppGlyphs.devices,
+    DashboardWidget.zashboard => AppGlyphs.openExternal,
     DashboardWidget.memoryInfo => AppGlyphs.memory,
   };
 
@@ -55,6 +57,7 @@ extension DashboardWidgetView on DashboardWidget {
       DashboardWidget.proxyGroups => appLocalizations.proxyGroup,
       DashboardWidget.connectionStats => appLocalizations.connectionStats,
       DashboardWidget.intranetIp => appLocalizations.intranetIP,
+      DashboardWidget.zashboard => appLocalizations.openZashboard,
       DashboardWidget.memoryInfo => appLocalizations.memoryInfo,
     };
   }

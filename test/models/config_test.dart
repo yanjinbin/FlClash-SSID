@@ -617,7 +617,7 @@ void main() {
       expect(config.allowLan, false);
       expect(config.mode, Mode.rule);
       expect(config.tun.enable, true);
-      expect(config.externalController, ExternalControllerStatus.close);
+      expect(config.externalController, ExternalControllerStatus.open);
       expect(config.geodataLoader, GeodataLoader.memconservative);
       expect(config.interfaceNameMode, InterfaceNameMode.clear);
       expect(config.interfaceName, '');
@@ -661,7 +661,7 @@ void main() {
         allowLan: true,
         mode: Mode.rule,
         logLevel: LogLevel.debug,
-        externalController: ExternalControllerStatus.open,
+        externalController: ExternalControllerStatus.close,
         geodataLoader: GeodataLoader.memconservative,
         interfaceNameMode: InterfaceNameMode.custom,
         interfaceName: 'eth0',
@@ -676,7 +676,7 @@ void main() {
       expect(restored.allowLan, true);
       expect(restored.mode, Mode.rule);
       expect(restored.logLevel, LogLevel.debug);
-      expect(restored.externalController, ExternalControllerStatus.open);
+      expect(restored.externalController, ExternalControllerStatus.close);
       expect(restored.geodataLoader, GeodataLoader.memconservative);
       expect(restored.interfaceNameMode, InterfaceNameMode.custom);
       expect(restored.interfaceName, 'eth0');
@@ -748,7 +748,9 @@ void main() {
     );
 
     test('leaves a closed controller without a secret as it is', () {
-      const closed = PatchClashConfig();
+      const closed = PatchClashConfig(
+        externalController: ExternalControllerStatus.close,
+      );
 
       expect(identical(closed.ensureControllerSecret(), closed), isTrue);
     });
@@ -876,7 +878,7 @@ void main() {
         logLevel: LogLevel.debug,
         ipv6: true,
         tcpConcurrent: false,
-        externalController: ExternalControllerStatus.open,
+        externalController: ExternalControllerStatus.close,
         secret: 'secret',
         unifiedDelay: false,
         geoAutoUpdate: false,

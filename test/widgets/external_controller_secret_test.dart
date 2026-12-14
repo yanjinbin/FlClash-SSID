@@ -1,4 +1,6 @@
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
@@ -26,7 +28,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        patchClashConfigProvider.overrideWithBuild(
+          (_, _) => const PatchClashConfig(
+            externalController: ExternalControllerStatus.close,
+          ),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     globalState.container = container;
@@ -113,5 +122,33 @@ void main() {
     );
     expect(container.read(patchClashConfigProvider).secret, isEmpty);
     expect(find.text(_secretLabel), findsNothing);
+    expect(find.text('Open Zashboard'), findsNothing);
+  });
+
+  testWidgets('tapping Open Zashboard launches the authenticated panel URL', (
+    tester,
+  ) async {
+    Uri? launched;
+    final previous = launchZashboardUrl;
+    launchZashboardUrl = (uri) async {
+      launched = uri;
+      return true;
+    };
+    addTearDown(() => launchZashboardUrl = previous);
+
+    await pumpGeneralView(tester);
+    await tapControllerSwitch(tester);
+    final secret = container.read(patchClashConfigProvider).secret;
+
+    expect(find.text('Open Zashboard'), findsOneWidget);
+    await tester.tap(find.text('Open Zashboard'));
+    await tester.pumpAndSettle();
+
+    expect(
+      launched,
+      Uri.parse(
+        'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090&secret=$secret',
+      ),
+    );
   });
 }

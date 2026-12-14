@@ -477,6 +477,7 @@ enum DashboardWidget {
   proxyGroups,
   connectionStats,
   intranetIp,
+  zashboard,
   memoryInfo;
 
   final List<SupportPlatform> platforms;

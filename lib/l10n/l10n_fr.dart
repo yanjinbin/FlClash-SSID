@@ -554,6 +554,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get externalControllerSecret => 'Secret du contrôleur externe';
 
   @override
+  String get openZashboard => 'Ouvrir Zashboard';
+
+  @override
   String get ipv6Desc => 'Le trafic IPv6 n’est reçu que si IPv6 est activé.';
 
   @override

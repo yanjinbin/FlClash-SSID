@@ -43,6 +43,7 @@ abstract class TrayState with _$TrayState {
     @Default({}) Map<HotAction, HotKeyAction> hotKeys,
     String? currentSSID,
     @Default(false) bool wifiModeEnabled,
+    String? zashboardUrl,
   }) = _TrayState;
 }
 

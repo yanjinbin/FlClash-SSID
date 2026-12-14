@@ -103,6 +103,7 @@ void main() {
     final upload = rectOf(tester, SpeedCard);
     final mode = rectOf(tester, OutboundModeBar);
     final tun = tester.getRect(find.byType(NetworkTakeoverTile));
+    final zashboard = rectOf(tester, ZashboardCard);
     final profile = rectOf(tester, ProfilesCard);
     final service = rectOf(tester, ServiceStatusCard);
     final memory = rectOf(tester, MemoryInfo);
@@ -124,9 +125,12 @@ void main() {
       tester.widget<ServiceStatusCard>(find.byType(ServiceStatusCard)).columns,
       4,
     );
-    expect(profile.top, service.bottom + 16);
-    expect(profile.height, 176);
-    expect(profile.width, closeTo(current.width, 0.01));
+    expect(zashboard.top, service.bottom + 16);
+    expect(zashboard.height, 176);
+    expect(zashboard.width, closeTo(upload.width, 0.01));
+    expect(profile.top, zashboard.top);
+    expect(profile.left, closeTo(zashboard.right + 16, 0.01));
+    expect(profile.width, closeTo(upload.width, 0.01));
     expect(memory.top, profile.top);
     expect(memory.left, closeTo(profile.right + 16, 0.01));
     expect(memory.width, closeTo(current.width, 0.01));
@@ -154,13 +158,15 @@ void main() {
     await pumpDashboard(tester, const Size(1220, 1140));
 
     final upload = rectOf(tester, SpeedCard);
+    final zashboard = rectOf(tester, ZashboardCard);
     final intranet = rectOf(tester, IntranetIpCard);
     final profile = rectOf(tester, ProfilesCard);
     final memory = rectOf(tester, MemoryInfo);
     expect(find.byType(NetworkTakeoverTile), findsNWidgets(3));
+    expect(zashboard.width, closeTo(upload.width, 0.01));
     expect(intranet.width, closeTo(upload.width, 0.01));
     expect(profile.width, closeTo(upload.width, 0.01));
-    expect(memory.width, closeTo(upload.width * 2 + 16, 0.01));
+    expect(memory.width, closeTo(upload.width, 0.01));
     expect(memory.top, intranet.top);
     expect(tester.takeException(), isNull);
 
@@ -377,11 +383,15 @@ void main() {
     final service = rectOf(tester, ServiceStatusCard);
     expect(service.top, tun.bottom + gap);
     expect(service.width, current.width);
-    expect(profile.top, service.bottom + gap);
+    final zashboard = rectOf(tester, ZashboardCard);
+    expect(zashboard.top, service.bottom + gap);
+    expect(zashboard.width, closeTo(upload.width, 0.01));
+    expect(profile.top, zashboard.top);
+    expect(profile.left, closeTo(zashboard.right + gap, 0.01));
     expect(profile.width, closeTo(upload.width, 0.01));
     final memory = rectOf(tester, MemoryInfo);
-    expect(memory.top, profile.top);
-    expect(memory.left, closeTo(profile.right + gap, 0.01));
+    expect(memory.top, profile.bottom + gap);
+    expect(memory.width, current.width);
     expect(find.byType(OutboundModeCard), findsNothing);
     expect(tester.takeException(), isNull);
 

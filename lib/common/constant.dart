@@ -8,6 +8,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const appName = 'FlClash';
 const appHelperService = 'FlClashHelperService';
@@ -145,6 +146,35 @@ const repository = 'yanjinbin/FlClash-SSID';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
+const defaultExternalUiPath = 'ui';
+const defaultExternalUiUrl =
+    'https://ghfast.top/https://github.com/yanjinbin/zashboard/releases/latest/download/dist-cdn-fonts.zip';
+
+Future<bool> Function(Uri uri) launchZashboardUrl = launchUrl;
+
+Uri? buildZashboardUri({
+  required ExternalControllerStatus externalController,
+  required String secret,
+}) {
+  if (externalController != ExternalControllerStatus.open || secret.isEmpty) {
+    return null;
+  }
+  final parts = externalController.value.split(':');
+  final host = parts.first;
+  final port = parts.length > 1 ? parts[1] : '9090';
+  return Uri(
+    scheme: 'http',
+    host: host,
+    port: int.tryParse(port) ?? 9090,
+    path: '/ui/',
+    queryParameters: {
+      'host': host,
+      'hostname': host,
+      'port': port,
+      'secret': secret,
+    },
+  );
+}
 
 const shareLinkSchemes = {
   'hysteria',

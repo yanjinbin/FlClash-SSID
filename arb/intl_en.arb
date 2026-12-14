@@ -168,6 +168,7 @@
   "externalController": "External controller",
   "externalControllerDesc": "The external controller listens on port 9090.",
   "externalControllerSecret": "External controller secret",
+  "openZashboard": "Open Zashboard",
   "ipv6Desc": "IPv6 traffic is received only while IPv6 is on.",
   "app": "App",
   "general": "General",

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -222,6 +224,13 @@ class AppTray implements TrayPort {
         checked: trayState.autoLaunch,
         onSelected: systemAction.updateAutoLaunch,
       ),
+      if (trayState.isStart && trayState.zashboardUrl != null)
+        TrayMenuAction(
+          label: appLocalizations.openZashboard,
+          onSelected: () {
+            unawaited(launchZashboardUrl(Uri.parse(trayState.zashboardUrl!)));
+          },
+        ),
       TrayMenuAction(
         label: appLocalizations.copyEnvVar,
         detail: shortcut(HotAction.copyEnv),

@@ -204,10 +204,13 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     }
   }
 
-  rawConfig['external-controller'] =
-      data.safeMode || realPatchConfig.secret.isEmpty
-      ? ''
-      : realPatchConfig.externalController.value;
+  final controllerEnabled =
+      !data.safeMode &&
+      realPatchConfig.externalController == ExternalControllerStatus.open &&
+      realPatchConfig.secret.isNotEmpty;
+  rawConfig['external-controller'] = controllerEnabled
+      ? realPatchConfig.externalController.value
+      : '';
   rawConfig['secret'] = realPatchConfig.secret;
   // mihomo serves the unix and pipe controllers without a secret, and the unix
   // one unlinks whatever sits at its path before opening it to everyone.
@@ -221,7 +224,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       rawConfig['iptables'] = {'enable': false};
     }
   }
-  rawConfig['external-ui'] = '';
+  rawConfig['external-ui'] = controllerEnabled ? defaultExternalUiPath : '';
   switch (realPatchConfig.interfaceNameMode) {
     case InterfaceNameMode.clear:
       rawConfig['interface-name'] = '';
@@ -230,7 +233,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     case InterfaceNameMode.custom:
       rawConfig['interface-name'] = realPatchConfig.interfaceName;
   }
-  rawConfig['external-ui-url'] = '';
+  rawConfig['external-ui-url'] = controllerEnabled ? defaultExternalUiUrl : '';
   rawConfig.addAll(realPatchConfig.generalOverrideJson);
   rawConfig['log-level'] = realPatchConfig.logLevel.name;
   rawConfig['keep-alive-interval'] = realPatchConfig.keepAliveInterval;

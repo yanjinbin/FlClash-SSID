@@ -529,6 +529,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get externalControllerSecret => '외부 컨트롤러 시크릿';
 
   @override
+  String get openZashboard => 'Zashboard 열기';
+
+  @override
   String get ipv6Desc => 'IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.';
 
   @override

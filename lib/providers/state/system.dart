@@ -70,6 +70,8 @@ TrayState trayState(Ref ref) {
         mode: state.mode,
         mixedPort: state.mixedPort,
         tunEnable: state.tun.enable,
+        externalController: state.externalController,
+        secret: state.secret,
       ),
     ),
   );
@@ -110,6 +112,12 @@ TrayState trayState(Ref ref) {
     hotKeys: hotKeys,
     currentSSID: currentSSID,
     wifiModeEnabled: wifiModeEnabled,
+    zashboardUrl: safeMode
+        ? null
+        : buildZashboardUri(
+            externalController: clashConfig.externalController,
+            secret: clashConfig.secret,
+          )?.toString(),
   );
 }
 

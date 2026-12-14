@@ -168,6 +168,7 @@
   "externalController": "外部控制器",
   "externalControllerDesc": "外部控制器监听 9090 端口。",
   "externalControllerSecret": "外部控制器密钥",
+  "openZashboard": "打开 Zashboard 面板",
   "ipv6Desc": "开启 IPv6 后才会接收 IPv6 流量。",
   "app": "应用",
   "general": "常规",

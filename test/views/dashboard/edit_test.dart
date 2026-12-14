@@ -101,7 +101,7 @@ void main() {
       DashboardWidget.proxyGroups,
       DashboardWidget.networkSpeed,
     ]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
 
     expect(find.byType(DashboardEditor), findsOneWidget);
     final current = top(tester, find.byType(CurrentOutboundCard));
@@ -127,7 +127,7 @@ void main() {
       DashboardWidget.networkSpeed,
       DashboardWidget.profiles,
     ]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
 
     final removeBadges = find.byWidgetPredicate(
       (widget) => widget is Tooltip && widget.message.startsWith('Remove '),
@@ -146,7 +146,7 @@ void main() {
       DashboardWidget.networkSpeed,
       DashboardWidget.profiles,
     ]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
     final profiles = top(tester, find.byType(ProfilesCard));
 
     await tester.tap(find.byTooltip('Remove Network speed'));
@@ -198,7 +198,7 @@ void main() {
       DashboardWidget.networkSpeed,
       DashboardWidget.profiles,
     ]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
 
     await tester.tap(find.byTooltip('Remove Network speed'));
     await tester.pump();
@@ -224,7 +224,7 @@ void main() {
     ]);
     await pumpEditor(tester, size: const Size(412, 700));
     final position = positionOf(tester);
-    position.jumpTo(position.maxScrollExtent - 382);
+    position.jumpTo(position.maxScrollExtent - 454);
     await tester.pump();
     final before = position.pixels;
     final speed = find.byType(NetworkSpeedCard);
@@ -254,7 +254,7 @@ void main() {
       DashboardWidget.networkSpeed,
       DashboardWidget.memoryInfo,
     ]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
     final memory = tester.state(find.byType(MemoryInfo));
     final card = find.byType(MemoryInfo);
     final rise =
@@ -288,7 +288,7 @@ void main() {
       DashboardWidget.memoryInfo,
       DashboardWidget.profiles,
     ]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
 
     await tester.tap(find.byType(MemoryInfo));
     await settle(tester);
@@ -306,7 +306,7 @@ void main() {
   testWidgets('editing leaves done as the only way out in the bar', (
     tester,
   ) async {
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
 
     expect(find.byTooltip('Done'), findsOneWidget);
     expect(find.byTooltip('Back'), findsNothing);
@@ -448,7 +448,7 @@ void main() {
 
   testWidgets('turning to the fixed grid keeps editing', (tester) async {
     seed(const [DashboardWidget.currentOutbound, DashboardWidget.profiles]);
-    await pumpEditor(tester);
+    await pumpEditor(tester, size: const Size(412, 1600));
     expect(find.byType(DashboardEditor), findsOneWidget);
 
     Future<void> resize(Size size) async {

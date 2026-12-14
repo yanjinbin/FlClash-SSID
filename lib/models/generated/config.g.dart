@@ -178,6 +178,7 @@ const _$DashboardWidgetEnumMap = {
   DashboardWidget.proxyGroups: 'proxyGroups',
   DashboardWidget.connectionStats: 'connectionStats',
   DashboardWidget.intranetIp: 'intranetIp',
+  DashboardWidget.zashboard: 'zashboard',
   DashboardWidget.memoryInfo: 'memoryInfo',
 };
 

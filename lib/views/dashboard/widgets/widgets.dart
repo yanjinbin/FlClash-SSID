@@ -10,4 +10,5 @@ export 'proxy_groups.dart';
 export 'service_status.dart';
 export 'traffic.dart';
 export 'wifi_mode.dart';
+export 'zashboard.dart';
 export 'live_status.dart';
