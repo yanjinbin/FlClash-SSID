@@ -155,6 +155,9 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
           appLocalizations.ruleSetMixedTip,
         CoreMethodException(code: 'rule_set_invalid') =>
           appLocalizations.ruleSetInvalidTip,
+        CoreMethodException(:final message)
+            when message.trim().toLowerCase() == 'config is not applied' =>
+          appLocalizations.configNotAppliedTip,
         CoreMethodException(:final message) => message,
         _ => error.toString(),
       };

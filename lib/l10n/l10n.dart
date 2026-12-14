@@ -1179,6 +1179,30 @@ abstract class AppLocalizations {
   /// **'Failed to reset some proxy group selections'**
   String get resetProxyGroupsFailedTip;
 
+  /// No description provided for @configNotAppliedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Service is not started yet; config is not applied'**
+  String get configNotAppliedTip;
+
+  /// No description provided for @dashboardNotStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service not started'**
+  String get dashboardNotStartedTitle;
+
+  /// No description provided for @dashboardNotStartedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy service is stopped; config changes take effect after starting'**
+  String get dashboardNotStartedDesc;
+
+  /// No description provided for @ignore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get ignore;
+
   /// No description provided for @ipv6Desc.
   ///
   /// In en, this message translates to:

@@ -578,6 +578,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to reset some proxy group selections';
 
   @override
+  String get configNotAppliedTip =>
+      'Service is not started yet; config is not applied';
+
+  @override
+  String get dashboardNotStartedTitle => 'Service not started';
+
+  @override
+  String get dashboardNotStartedDesc =>
+      'Proxy service is stopped; config changes take effect after starting';
+
+  @override
+  String get ignore => 'Ignore';
+
+  @override
   String get ipv6Desc => 'IPv6 traffic is received only while IPv6 is on.';
 
   @override

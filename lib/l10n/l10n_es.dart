@@ -587,6 +587,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Error al restablecer algunos grupos de proxy';
 
   @override
+  String get configNotAppliedTip =>
+      'El servicio aún no se ha iniciado, la configuración no se ha aplicado';
+
+  @override
+  String get dashboardNotStartedTitle => 'Servicio no iniciado';
+
+  @override
+  String get dashboardNotStartedDesc =>
+      'El servicio proxy está detenido; los cambios surtirán efecto al iniciarlo';
+
+  @override
+  String get ignore => 'Ignorar';
+
+  @override
   String get ipv6Desc =>
       'El tráfico IPv6 solo se recibe mientras IPv6 esté activado.';
 

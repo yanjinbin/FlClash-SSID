@@ -577,6 +577,20 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сбросить выбор некоторых прокси-групп';
 
   @override
+  String get configNotAppliedTip =>
+      'Служба ещё не запущена, конфигурация не применена';
+
+  @override
+  String get dashboardNotStartedTitle => 'Служба не запущена';
+
+  @override
+  String get dashboardNotStartedDesc =>
+      'Прокси-служба остановлена; изменения настроек вступят в силу после запуска';
+
+  @override
+  String get ignore => 'Игнорировать';
+
+  @override
   String get ipv6Desc => 'Трафик IPv6 принимается, только когда IPv6 включён.';
 
   @override

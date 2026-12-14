@@ -30,6 +30,7 @@ class DashboardView extends ConsumerStatefulWidget {
 
 class _DashboardViewState extends ConsumerState<DashboardView> {
   var _editing = false;
+  var _ignoredNotStarted = false;
   final _cardKeys = <DashboardWidget, GlobalKey>{};
   late final ScrollController _controller;
 
@@ -49,6 +50,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     setState(() => _editing = editing);
   }
 
+  void _ignoreNotStarted() {
+    setState(() => _ignoredNotStarted = true);
+  }
+
   GlobalKey _cardKeyOf(DashboardWidget widget) =>
       _cardKeys.putIfAbsent(widget, GlobalKey.new);
 
@@ -57,6 +62,12 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final platform = widget.platform ?? SupportPlatform.currentPlatform;
     final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
     final editing = _editing;
+    final hasProfile = ref.watch(
+      profilesProvider.select((state) => state.isNotEmpty),
+    );
+    final isStart = ref.watch(isStartProvider);
+    final showNotStartedBanner =
+        !editing && hasProfile && !isStart && !_ignoredNotStarted;
     final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
     final appLocalizations = context.appLocalizations;
     return Scaffold(
@@ -96,12 +107,16 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     columns: dashboardColumnsOf(room.width),
                     gap: gap,
                     editing: editing,
+                    showNotStartedBanner: showNotStartedBanner,
+                    onIgnoreNotStarted: _ignoreNotStarted,
                   )
                 : _MobileDashboard(
                     controller: _controller,
                     platform: platform,
                     gap: gap,
                     editing: editing,
+                    showNotStartedBanner: showNotStartedBanner,
+                    onIgnoreNotStarted: _ignoreNotStarted,
                     cardKeyOf: _cardKeyOf,
                     onDone: () => _setEditing(false),
                   ),
@@ -124,12 +139,16 @@ class _DesktopDashboard extends ConsumerWidget {
     required this.columns,
     required this.gap,
     required this.editing,
+    required this.showNotStartedBanner,
+    required this.onIgnoreNotStarted,
   });
 
   final SupportPlatform platform;
   final int columns;
   final double gap;
   final bool editing;
+  final bool showNotStartedBanner;
+  final VoidCallback onIgnoreNotStarted;
 
   void _remove(WidgetRef ref, DashboardWidget widget) {
     ref
@@ -354,6 +373,18 @@ class _DesktopDashboard extends ConsumerWidget {
 
         final rowHeights = <double>[];
         final rows = <Widget>[];
+        if (showNotStartedBanner) {
+          final bannerHeight = dashboardNotStartedBannerHeight(density, scale);
+          rows.add(
+            SizedBox(
+              height: bannerHeight,
+              child: RepaintBoundary(
+                child: DashboardNotStartedBanner(onIgnore: onIgnoreNotStarted),
+              ),
+            ),
+          );
+          rowHeights.add(bannerHeight);
+        }
         packRows(topHeight, top, rowHeights, rows);
         packRows(controlHeight, control, rowHeights, rows);
         void addFullRow(DashboardWidget widget, double height, Widget child) {
@@ -469,6 +500,8 @@ class _MobileDashboard extends ConsumerWidget {
     required this.platform,
     required this.gap,
     required this.editing,
+    required this.showNotStartedBanner,
+    required this.onIgnoreNotStarted,
     required this.cardKeyOf,
     required this.onDone,
   });
@@ -477,6 +510,8 @@ class _MobileDashboard extends ConsumerWidget {
   final SupportPlatform platform;
   final double gap;
   final bool editing;
+  final bool showNotStartedBanner;
+  final VoidCallback onIgnoreNotStarted;
   final GlobalKey Function(DashboardWidget widget) cardKeyOf;
   final VoidCallback onDone;
 
@@ -520,6 +555,12 @@ class _MobileDashboard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: gap,
                   children: [
+                    if (showNotStartedBanner)
+                      RepaintBoundary(
+                        child: DashboardNotStartedBanner(
+                          onIgnore: onIgnoreNotStarted,
+                        ),
+                      ),
                     for (final widget in widgets)
                       _OnScreen(
                         child: RepaintBoundary(

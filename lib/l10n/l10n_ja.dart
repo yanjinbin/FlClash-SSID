@@ -559,6 +559,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resetProxyGroupsFailedTip => '一部のプロキシグループのリセットに失敗しました';
 
   @override
+  String get configNotAppliedTip => 'サービスが未起動のため、設定はまだ適用されていません';
+
+  @override
+  String get dashboardNotStartedTitle => 'サービスが未起動です';
+
+  @override
+  String get dashboardNotStartedDesc => 'プロキシサービスが停止中です。起動後に設定変更が反映されます';
+
+  @override
+  String get ignore => '無視';
+
+  @override
   String get ipv6Desc => 'IPv6 トラフィックは IPv6 が有効なときだけ受信します。';
 
   @override

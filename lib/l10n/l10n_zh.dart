@@ -553,6 +553,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resetProxyGroupsFailedTip => '部分代理组选择重置失败';
 
   @override
+  String get configNotAppliedTip => '尚未启动服务，配置暂未应用，请先启动';
+
+  @override
+  String get dashboardNotStartedTitle => '服务尚未启动';
+
+  @override
+  String get dashboardNotStartedDesc => '当前尚未启动代理服务，部分配置修改需启动后生效';
+
+  @override
+  String get ignore => '忽略';
+
+  @override
   String get ipv6Desc => '开启 IPv6 后才会接收 IPv6 流量。';
 
   @override

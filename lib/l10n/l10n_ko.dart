@@ -559,6 +559,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resetProxyGroupsFailedTip => '일부 프록시 그룹 선택 초기화에 실패했습니다';
 
   @override
+  String get configNotAppliedTip => '서비스가 시작되지 않아 설정이 아직 적용되지 않았습니다';
+
+  @override
+  String get dashboardNotStartedTitle => '서비스가 시작되지 않았습니다';
+
+  @override
+  String get dashboardNotStartedDesc => '프록시 서비스가 중지되었습니다. 시작 후 설정 변경이 적용됩니다';
+
+  @override
+  String get ignore => '무시';
+
+  @override
   String get ipv6Desc => 'IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.';
 
   @override

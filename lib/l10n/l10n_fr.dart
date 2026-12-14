@@ -587,6 +587,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Échec de la réinitialisation de certains groupes';
 
   @override
+  String get configNotAppliedTip =>
+      'Le service n\'est pas démarré, la configuration n\'est pas appliquée';
+
+  @override
+  String get dashboardNotStartedTitle => 'Service non démarré';
+
+  @override
+  String get dashboardNotStartedDesc =>
+      'Le service proxy est arrêté ; les changements prendront effet après le démarrage';
+
+  @override
+  String get ignore => 'Ignorer';
+
+  @override
   String get ipv6Desc => 'Le trafic IPv6 n’est reçu que si IPv6 est activé.';
 
   @override

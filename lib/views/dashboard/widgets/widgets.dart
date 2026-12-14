@@ -4,6 +4,7 @@ export 'current_outbound.dart';
 export 'intranet_ip.dart';
 export 'memory_info.dart';
 export 'network_takeover.dart';
+export 'not_started_banner.dart';
 export 'outbound_mode.dart';
 export 'profiles.dart';
 export 'proxy_groups.dart';
