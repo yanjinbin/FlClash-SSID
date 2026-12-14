@@ -6,7 +6,7 @@
 
 基于 ClashMeta 的多平台代理客户端，简单易用，开源无广告。
 
-这是 [FlClash](https://github.com/chen08209/FlClash) 的个人分支，额外增加了若干桌面端行为，见[分支改动](#分支改动)。
+这是 [FlClash](https://github.com/concord-net/FlClash) 的个人分支，额外增加了若干桌面端行为，见[分支改动](#分支改动)。
 
 [English](README.md) · **简体中文**
 
@@ -127,7 +127,7 @@ dart run tool/package.dart android   # 或 windows、macos、linux
 ## 支持
 
 Bug 与功能建议请提交到 [GitHub Issues](https://github.com/yanjinbin/FlClash-SSID/issues)。上游项目在
-[chen08209/FlClash](https://github.com/chen08209/FlClash)。
+[chen08209/FlClash](https://github.com/concord-net/FlClash)。
 
 ## 许可证
 

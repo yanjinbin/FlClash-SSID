@@ -6,7 +6,7 @@
 
 A multi-platform proxy client based on ClashMeta. Simple to use, open source and ad-free.
 
-This is a personal fork of [FlClash](https://github.com/chen08209/FlClash) with extra desktop behaviour; see
+This is a personal fork of [FlClash](https://github.com/concord-net/FlClash) with extra desktop behaviour; see
 [Fork changes](#fork-changes).
 
 **English** · [简体中文](README_zh_CN.md)
@@ -137,7 +137,7 @@ Run `dart run tool/package.dart --help` for the remaining options, such as `--ta
 ## Support
 
 Bugs and feature requests go to [GitHub Issues](https://github.com/yanjinbin/FlClash-SSID/issues). The upstream
-project lives at [chen08209/FlClash](https://github.com/chen08209/FlClash).
+project lives at [chen08209/FlClash](https://github.com/concord-net/FlClash).
 
 ## License
 
