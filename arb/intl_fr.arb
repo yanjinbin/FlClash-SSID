@@ -169,7 +169,7 @@
   "externalControllerDesc": "Le contrôleur externe écoute sur le port 9090.",
   "externalControllerSecret": "Secret du contrôleur externe",
   "openZashboard": "Zashboard",
-  "zashboardDesc": "Gérer nœuds, connexions et journaux dans le navigateur",
+  "zashboardDesc": "Gérer et changer de nœud via le panneau web",
   "ipv6Desc": "Le trafic IPv6 n’est reçu que si IPv6 est activé.",
   "app": "App",
   "general": "Général",

@@ -1128,7 +1128,7 @@ abstract class AppLocalizations {
   /// No description provided for @zashboardDesc.
   ///
   /// In en, this message translates to:
-  /// **'Manage nodes, connections, and logs in browser'**
+  /// **'Manage and switch nodes in web panel'**
   String get zashboardDesc;
 
   /// No description provided for @ipv6Desc.

@@ -549,7 +549,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc => 'Manage nodes, connections, and logs in browser';
+  String get zashboardDesc => 'Manage and switch nodes in web panel';
 
   @override
   String get ipv6Desc => 'IPv6 traffic is received only while IPv6 is on.';

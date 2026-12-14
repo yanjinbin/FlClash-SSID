@@ -169,7 +169,7 @@
   "externalControllerDesc": "Внешний контроллер слушает порт 9090.",
   "externalControllerSecret": "Секрет внешнего контроллера",
   "openZashboard": "Zashboard",
-  "zashboardDesc": "Управление узлами, подключениями и логами в браузере",
+  "zashboardDesc": "Управление и переключение узлов в веб-панели",
   "ipv6Desc": "Трафик IPv6 принимается, только когда IPv6 включён.",
   "app": "Приложение",
   "general": "Общие",

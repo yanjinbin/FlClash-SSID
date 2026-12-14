@@ -532,7 +532,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc => '브라우저에서 노드, 연결 및 로그 관리';
+  String get zashboardDesc => '웹 패널에서 노드 관리 및 전환';
 
   @override
   String get ipv6Desc => 'IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.';

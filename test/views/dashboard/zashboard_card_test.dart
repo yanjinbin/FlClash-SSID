@@ -52,10 +52,7 @@ void main() {
 
     expect(find.text('Zashboard'), findsOneWidget);
     expect(find.text('Enabled'), findsOneWidget);
-    expect(
-      find.text('Manage nodes, connections, and logs in browser'),
-      findsOneWidget,
-    );
+    expect(find.text('Manage and switch nodes in web panel'), findsOneWidget);
     expect(find.textContaining('127.0.0.1'), findsNothing);
 
     await tester.tap(find.byType(ZashboardCard));

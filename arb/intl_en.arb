@@ -169,7 +169,7 @@
   "externalControllerDesc": "The external controller listens on port 9090.",
   "externalControllerSecret": "External controller secret",
   "openZashboard": "Zashboard",
-  "zashboardDesc": "Manage nodes, connections, and logs in browser",
+  "zashboardDesc": "Manage and switch nodes in web panel",
   "ipv6Desc": "IPv6 traffic is received only while IPv6 is on.",
   "app": "App",
   "general": "General",

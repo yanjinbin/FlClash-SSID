@@ -557,8 +557,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc =>
-      'Gérer nœuds, connexions et journaux dans le navigateur';
+  String get zashboardDesc => 'Gérer et changer de nœud via le panneau web';
 
   @override
   String get ipv6Desc => 'Le trafic IPv6 n’est reçu que si IPv6 est activé.';
