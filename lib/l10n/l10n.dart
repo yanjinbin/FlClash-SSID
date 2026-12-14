@@ -1125,10 +1125,22 @@ abstract class AppLocalizations {
   /// **'Zashboard'**
   String get openZashboard;
 
+  /// No description provided for @openZashboardPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'🚀 Open Panel'**
+  String get openZashboardPanel;
+
+  /// No description provided for @enableZashboardPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'⚡ Tap to Enable'**
+  String get enableZashboardPanel;
+
   /// No description provided for @zashboardDesc.
   ///
   /// In en, this message translates to:
-  /// **'Manage and switch nodes in web panel'**
+  /// **'🌐 Manage and switch nodes in web panel'**
   String get zashboardDesc;
 
   /// No description provided for @ipv6Desc.

@@ -557,7 +557,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc => 'Gestiona y cambia nodos en el panel web';
+  String get openZashboardPanel => '🚀 Abrir panel';
+
+  @override
+  String get enableZashboardPanel => '⚡ Tocar para activar';
+
+  @override
+  String get zashboardDesc => '🌐 Gestiona y cambia nodos en el panel web';
 
   @override
   String get ipv6Desc =>

@@ -532,7 +532,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc => 'Web パネルでノードを管理・切替';
+  String get openZashboardPanel => '🚀 パネルを開く';
+
+  @override
+  String get enableZashboardPanel => '⚡ タップして有効化';
+
+  @override
+  String get zashboardDesc => '🌐 Web パネルでノードを管理・切替';
 
   @override
   String get ipv6Desc => 'IPv6 トラフィックは IPv6 が有効なときだけ受信します。';

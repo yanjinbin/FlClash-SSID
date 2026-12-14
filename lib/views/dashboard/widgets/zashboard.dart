@@ -96,15 +96,16 @@ class ZashboardCard extends ConsumerWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: uri == null
-                  ? Text(
-                      appLocalizations.disabled,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  ? DashboardFitText(
+                      appLocalizations.enableZashboardPanel,
                       style: style.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
                     )
-                  : DashboardFitText(appLocalizations.enabled, style: style),
+                  : DashboardFitText(
+                      appLocalizations.openZashboardPanel,
+                      style: style.copyWith(color: colorScheme.primary),
+                    ),
             ),
           ),
           const SizedBox(height: 6),

@@ -547,7 +547,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc => 'Управление и переключение узлов в веб-панели';
+  String get openZashboardPanel => '🚀 Открыть панель';
+
+  @override
+  String get enableZashboardPanel => '⚡ Нажмите для включения';
+
+  @override
+  String get zashboardDesc => '🌐 Управление и переключение узлов в веб-панели';
 
   @override
   String get ipv6Desc => 'Трафик IPv6 принимается, только когда IPv6 включён.';

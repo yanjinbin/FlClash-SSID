@@ -526,7 +526,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openZashboard => 'Zashboard 面板';
 
   @override
-  String get zashboardDesc => 'Web 面板管理与切换节点';
+  String get openZashboardPanel => '🚀 打开面板';
+
+  @override
+  String get enableZashboardPanel => '⚡ 点击开启';
+
+  @override
+  String get zashboardDesc => '🌐 Web 面板管理与切换节点';
 
   @override
   String get ipv6Desc => '开启 IPv6 后才会接收 IPv6 流量。';
