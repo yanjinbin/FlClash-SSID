@@ -51,7 +51,14 @@ void main() {
     );
 
     expect(find.text('Open Zashboard'), findsOneWidget);
-    expect(find.text('http://127.0.0.1:9090/ui/'), findsOneWidget);
+    expect(find.text('Enabled'), findsOneWidget);
+    expect(
+      find.text(
+        'Open the local web console in browser to manage nodes, connections, and logs',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('127.0.0.1'), findsNothing);
 
     await tester.tap(find.byType(ZashboardCard));
     await tester.pump();
@@ -82,7 +89,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Close'), findsOneWidget);
+      expect(find.text('Disabled'), findsOneWidget);
       await tester.tap(find.byType(ZashboardCard));
       await tester.pump();
 

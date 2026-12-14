@@ -1125,6 +1125,12 @@ abstract class AppLocalizations {
   /// **'Open Zashboard'**
   String get openZashboard;
 
+  /// No description provided for @zashboardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the local web console in browser to manage nodes, connections, and logs'**
+  String get zashboardDesc;
+
   /// No description provided for @ipv6Desc.
   ///
   /// In en, this message translates to:

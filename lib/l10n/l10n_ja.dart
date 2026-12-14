@@ -532,6 +532,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openZashboard => 'Zashboard を開く';
 
   @override
+  String get zashboardDesc => 'ブラウザでローカル管理パネルを開き、ノード・接続・ログを確認';
+
+  @override
   String get ipv6Desc => 'IPv6 トラフィックは IPv6 が有効なときだけ受信します。';
 
   @override

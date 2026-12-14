@@ -229,8 +229,8 @@ class ZashboardPanelItem extends ConsumerWidget {
     return ListItem(
       title: Text(context.appLocalizations.openZashboard),
       subtitle: Text(
-        'http://${controller.externalController.value}/ui/',
-        maxLines: 1,
+        context.appLocalizations.zashboardDesc,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
       trailing: const GlyphIcon(AppGlyphs.openExternal),

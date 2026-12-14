@@ -169,6 +169,7 @@
   "externalControllerDesc": "외부 컨트롤러는 9090 포트에서 수신합니다.",
   "externalControllerSecret": "외부 컨트롤러 시크릿",
   "openZashboard": "Zashboard 열기",
+  "zashboardDesc": "브라우저에서 로컬 웹 콘솔을 열어 노드, 연결 및 로그를 확인합니다",
   "ipv6Desc": "IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.",
   "app": "앱",
   "general": "일반",

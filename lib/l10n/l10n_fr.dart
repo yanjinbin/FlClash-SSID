@@ -557,6 +557,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openZashboard => 'Ouvrir Zashboard';
 
   @override
+  String get zashboardDesc =>
+      'Ouvrir la console web locale dans le navigateur pour gérer nœuds, connexions et journaux';
+
+  @override
   String get ipv6Desc => 'Le trafic IPv6 n’est reçu que si IPv6 est activé.';
 
   @override

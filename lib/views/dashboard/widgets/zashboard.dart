@@ -97,18 +97,24 @@ class ZashboardCard extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: uri == null
                   ? Text(
-                      appLocalizations.close,
+                      appLocalizations.disabled,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: style.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
                     )
-                  : DashboardFitText(
-                      'http://${controller.externalController.value}/ui/',
-                      style: style,
-                    ),
+                  : DashboardFitText(appLocalizations.enabled, style: style),
             ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            appLocalizations.zashboardDesc,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.caption1
+                .of(context)
+                .copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),
