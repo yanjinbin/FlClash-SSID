@@ -544,11 +544,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get externalControllerSecret => 'Секрет внешнего контроллера';
 
   @override
-  String get openZashboard => 'Открыть Zashboard';
+  String get openZashboard => 'Zashboard';
 
   @override
   String get zashboardDesc =>
-      'Открыть локальную веб-панель в браузере для управления узлами, подключениями и логами';
+      'Управление узлами, подключениями и логами в браузере';
 
   @override
   String get ipv6Desc => 'Трафик IPv6 принимается, только когда IPv6 включён.';

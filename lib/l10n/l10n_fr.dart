@@ -554,11 +554,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get externalControllerSecret => 'Secret du contrôleur externe';
 
   @override
-  String get openZashboard => 'Ouvrir Zashboard';
+  String get openZashboard => 'Zashboard';
 
   @override
   String get zashboardDesc =>
-      'Ouvrir la console web locale dans le navigateur pour gérer nœuds, connexions et journaux';
+      'Gérer nœuds, connexions et journaux dans le navigateur';
 
   @override
   String get ipv6Desc => 'Le trafic IPv6 n’est reçu que si IPv6 est activé.';

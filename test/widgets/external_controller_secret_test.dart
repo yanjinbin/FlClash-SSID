@@ -122,7 +122,7 @@ void main() {
     );
     expect(container.read(patchClashConfigProvider).secret, isEmpty);
     expect(find.text(_secretLabel), findsNothing);
-    expect(find.text('Open Zashboard'), findsNothing);
+    expect(find.text('Zashboard'), findsNothing);
   });
 
   testWidgets('tapping Open Zashboard launches the authenticated panel URL', (
@@ -140,8 +140,8 @@ void main() {
     await tapControllerSwitch(tester);
     final secret = container.read(patchClashConfigProvider).secret;
 
-    expect(find.text('Open Zashboard'), findsOneWidget);
-    await tester.tap(find.text('Open Zashboard'));
+    expect(find.text('Zashboard'), findsOneWidget);
+    await tester.tap(find.text('Zashboard'));
     await tester.pumpAndSettle();
 
     expect(

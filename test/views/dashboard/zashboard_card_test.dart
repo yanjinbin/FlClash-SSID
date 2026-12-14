@@ -50,12 +50,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Open Zashboard'), findsOneWidget);
+    expect(find.text('Zashboard'), findsOneWidget);
     expect(find.text('Enabled'), findsOneWidget);
     expect(
-      find.text(
-        'Open the local web console in browser to manage nodes, connections, and logs',
-      ),
+      find.text('Manage nodes, connections, and logs in browser'),
       findsOneWidget,
     );
     expect(find.textContaining('127.0.0.1'), findsNothing);

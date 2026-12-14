@@ -523,10 +523,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get externalControllerSecret => '外部控制器密钥';
 
   @override
-  String get openZashboard => '打开 Zashboard 面板';
+  String get openZashboard => 'Zashboard 面板';
 
   @override
-  String get zashboardDesc => '在浏览器打开本地网页控制台，查看节点提示、实时连接与日志';
+  String get zashboardDesc => '浏览器管理节点、连接与日志';
 
   @override
   String get ipv6Desc => '开启 IPv6 后才会接收 IPv6 流量。';

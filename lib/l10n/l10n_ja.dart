@@ -529,10 +529,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get externalControllerSecret => '外部コントローラーのシークレット';
 
   @override
-  String get openZashboard => 'Zashboard を開く';
+  String get openZashboard => 'Zashboard';
 
   @override
-  String get zashboardDesc => 'ブラウザでローカル管理パネルを開き、ノード・接続・ログを確認';
+  String get zashboardDesc => 'ブラウザでノード・接続・ログを管理';
 
   @override
   String get ipv6Desc => 'IPv6 トラフィックは IPv6 が有効なときだけ受信します。';
