@@ -161,6 +161,7 @@ func applyConfig(params *SetupParams) error {
 	}
 
 	currentConfig = cfg
+	ensureExternalUI(cfg.Controller)
 	hub.ApplyConfig(cfg)
 	currentRuleTable.observe()
 	patchSelectGroup(params.SelectedMap)
@@ -304,6 +305,7 @@ func patchController(params *UpdateParams) {
 		return
 	}
 	controller.ExternalController, controller.Secret = address, secret
+	ensureExternalUI(controller)
 	route.ReCreateServer(routeConfig(currentConfig))
 }
 
