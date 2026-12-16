@@ -28,6 +28,9 @@ Read these only when the task touches their area:
 
 ## Highest Priority Rules
 
+- Keep the Go Clash.Meta (mihomo) core in `core/`; never replace it with or migrate to upstream's Rust `concord` core
+  (`concord-net/concord`, introduced in upstream FlClash v0.9.6). When syncing from upstream, cherry-pick only
+  compatible Flutter/UI changes and never merge `concord` core or submodule changes.
 - Implement an explicitly requested, scoped, low-risk change directly. Do not require brainstorming, design documents,
   implementation plans, multiple-option proposals, or repeated confirmation; ask only when ambiguity, destructive
   impact, extra authority, or scope expansion could change the result.
