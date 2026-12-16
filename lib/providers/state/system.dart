@@ -71,7 +71,6 @@ TrayState trayState(Ref ref) {
         mixedPort: state.mixedPort,
         tunEnable: state.tun.enable,
         externalController: state.externalController,
-        secret: state.secret,
       ),
     ),
   );
@@ -116,7 +115,6 @@ TrayState trayState(Ref ref) {
         ? null
         : buildZashboardUri(
             externalController: clashConfig.externalController,
-            secret: clashConfig.secret,
           )?.toString(),
   );
 }

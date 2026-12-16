@@ -2388,7 +2388,7 @@ extension PatchClashConfigExt on PatchClashConfig {
       ipv6: _picked(GeneralOverrideKey.ipv6, ipv6),
       tcpConcurrent: _picked(GeneralOverrideKey.tcpConcurrent, tcpConcurrent),
       externalController: externalController,
-      secret: secret,
+      secret: '',
       unifiedDelay: _picked(GeneralOverrideKey.unifiedDelay, unifiedDelay),
       mixedPort: mixedPort,
       geoAutoUpdate: geoAutoUpdate,
@@ -2419,10 +2419,7 @@ extension PatchClashConfigExt on PatchClashConfig {
     mitm: mitm.copyWith(capture: defaultClashConfig.mitm.capture),
   );
 
-  PatchClashConfig ensureControllerSecret() {
-    if (externalController == ExternalControllerStatus.close) {
-      return secret.isEmpty ? this : copyWith(secret: '');
-    }
-    return secret.isEmpty ? copyWith(secret: generateRandomSecret(32)) : this;
+  PatchClashConfig clearControllerSecret() {
+    return secret.isEmpty ? this : copyWith(secret: '');
   }
 }

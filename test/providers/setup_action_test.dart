@@ -1086,7 +1086,7 @@ void main() {
           as UpdateParams;
     }
 
-    test('hands the Core the controller secret with the address', () async {
+    test('clears legacy controller secret when updating Core', () async {
       final params = await updateWith(
         const PatchClashConfig(
           externalController: ExternalControllerStatus.open,
@@ -1095,17 +1095,18 @@ void main() {
       );
 
       expect(params.externalController, ExternalControllerStatus.open);
-      expect(params.secret, 'abc');
+      expect(params.secret, isEmpty);
     });
 
-    test('never opens the controller without a secret', () async {
+    test('opens the controller without a secret', () async {
       final params = await updateWith(
         const PatchClashConfig(
           externalController: ExternalControllerStatus.open,
         ),
       );
 
-      expect(params.externalController, ExternalControllerStatus.close);
+      expect(params.externalController, ExternalControllerStatus.open);
+      expect(params.secret, isEmpty);
     });
 
     test(

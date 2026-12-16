@@ -31,7 +31,7 @@ void main() {
     return container;
   }
 
-  testWidgets('tapping ZashboardCard launches the authenticated panel URL', (
+  testWidgets('tapping ZashboardCard launches the passwordless panel URL', (
     tester,
   ) async {
     Uri? launched;
@@ -44,10 +44,7 @@ void main() {
 
     await pumpCard(
       tester,
-      const PatchClashConfig(
-        externalController: ExternalControllerStatus.open,
-        secret: 'panel-secret',
-      ),
+      const PatchClashConfig(externalController: ExternalControllerStatus.open),
     );
 
     expect(find.text('Zashboard'), findsOneWidget);
@@ -64,7 +61,7 @@ void main() {
     expect(
       launched,
       Uri.parse(
-        'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090&secret=panel-secret',
+        'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090',
       ),
     );
   });
@@ -84,6 +81,7 @@ void main() {
         tester,
         const PatchClashConfig(
           externalController: ExternalControllerStatus.close,
+          secret: 'legacy-secret',
         ),
       );
 
@@ -93,11 +91,11 @@ void main() {
 
       final config = container.read(patchClashConfigProvider);
       expect(config.externalController, ExternalControllerStatus.open);
-      expect(config.secret, hasLength(32));
+      expect(config.secret, isEmpty);
       expect(
         launched,
         Uri.parse(
-          'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090&secret=${config.secret}',
+          'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090',
         ),
       );
     },

@@ -481,7 +481,7 @@ void main() {
           upgraded.patchClashConfig.externalController,
           ExternalControllerStatus.open,
         );
-        expect(upgraded.patchClashConfig.secret, hasLength(32));
+        expect(upgraded.patchClashConfig.secret, isEmpty);
         expect(
           upgraded.appSettingProps.dashboardWidgets,
           contains(DashboardWidget.zashboard),

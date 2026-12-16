@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -24,18 +23,10 @@ class ZashboardCard extends ConsumerWidget {
     final mobile = !density.isDesktop;
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
-    final controller = ref.watch(
-      patchClashConfigProvider.select(
-        (state) => (
-          externalController: state.externalController,
-          secret: state.secret,
-        ),
-      ),
+    final externalController = ref.watch(
+      patchClashConfigProvider.select((state) => state.externalController),
     );
-    final uri = buildZashboardUri(
-      externalController: controller.externalController,
-      secret: controller.secret,
-    );
+    final uri = buildZashboardUri(externalController: externalController);
     final figure = mobile
         ? (style: AppTextStyle.title1, top: 12.0)
         : density.isCompact
@@ -53,14 +44,14 @@ class ZashboardCard extends ConsumerWidget {
       ref
           .read(patchClashConfigProvider.notifier)
           .update(
-            (state) => state
-                .copyWith(externalController: ExternalControllerStatus.open)
-                .ensureControllerSecret(),
+            (state) => state.copyWith(
+              externalController: ExternalControllerStatus.open,
+              secret: '',
+            ),
           );
       final updated = ref.read(patchClashConfigProvider);
       final nextUri = buildZashboardUri(
         externalController: updated.externalController,
-        secret: updated.secret,
       );
       if (nextUri != null) {
         unawaited(launchZashboardUrl(nextUri));

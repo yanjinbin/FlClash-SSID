@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('opening the controller shows the secret it was given', (
+  testWidgets('opening the controller does not create or show a secret', (
     tester,
   ) async {
     await pumpGeneralView(tester);
@@ -72,43 +72,12 @@ void main() {
 
     final config = container.read(patchClashConfigProvider);
     expect(config.externalController, ExternalControllerStatus.open);
-    expect(config.secret, hasLength(32));
-    expect(find.text(_secretLabel), findsOneWidget);
-    expect(find.text(config.secret), findsOneWidget);
+    expect(config.secret, isEmpty);
+    expect(find.text(_secretLabel), findsNothing);
+    expect(find.text('Zashboard'), findsOneWidget);
   });
 
-  testWidgets('a secret typed into the row replaces the generated one', (
-    tester,
-  ) async {
-    await pumpGeneralView(tester);
-    await tapControllerSwitch(tester);
-
-    await tester.tap(find.text(_secretLabel));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '  my-own-secret ');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Submit'));
-    await tester.pumpAndSettle();
-
-    expect(container.read(patchClashConfigProvider).secret, 'my-own-secret');
-  });
-
-  testWidgets('the row refuses an empty secret', (tester) async {
-    await pumpGeneralView(tester);
-    await tapControllerSwitch(tester);
-    final generated = container.read(patchClashConfigProvider).secret;
-
-    await tester.tap(find.text(_secretLabel));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '   ');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Submit'));
-    await tester.pumpAndSettle();
-
-    expect(container.read(patchClashConfigProvider).secret, generated);
-  });
-
-  testWidgets('closing the controller drops the secret and its row', (
+  testWidgets('closing the controller hides Zashboard and keeps secret empty', (
     tester,
   ) async {
     await pumpGeneralView(tester);
@@ -125,7 +94,7 @@ void main() {
     expect(find.text('Zashboard'), findsNothing);
   });
 
-  testWidgets('tapping Open Zashboard launches the authenticated panel URL', (
+  testWidgets('tapping Open Zashboard launches the passwordless panel URL', (
     tester,
   ) async {
     Uri? launched;
@@ -138,7 +107,6 @@ void main() {
 
     await pumpGeneralView(tester);
     await tapControllerSwitch(tester);
-    final secret = container.read(patchClashConfigProvider).secret;
 
     expect(find.text('Zashboard'), findsOneWidget);
     await tester.tap(find.text('Zashboard'));
@@ -147,7 +115,7 @@ void main() {
     expect(
       launched,
       Uri.parse(
-        'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090&secret=$secret',
+        'http://127.0.0.1:9090/ui/?host=127.0.0.1&hostname=127.0.0.1&port=9090',
       ),
     );
   });

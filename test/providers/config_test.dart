@@ -228,7 +228,7 @@ void main() {
   });
 
   group('writeConfig', () {
-    test('never leaves a restored open controller without a secret', () {
+    test('clears any restored controller secret', () {
       final ref = container.read(Provider<Ref>((ref) => ref));
 
       writeConfig(
@@ -237,11 +237,12 @@ void main() {
           themeProps: ThemeProps(),
           patchClashConfig: PatchClashConfig(
             externalController: ExternalControllerStatus.open,
+            secret: 'legacy-secret',
           ),
         ),
       );
 
-      expect(container.read(patchClashConfigProvider).secret, hasLength(32));
+      expect(container.read(patchClashConfigProvider).secret, isEmpty);
     });
   });
 

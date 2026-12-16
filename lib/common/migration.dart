@@ -331,7 +331,7 @@ Config _enableLocalZashboard(Config config) {
     ),
     patchClashConfig: config.patchClashConfig
         .copyWith(externalController: ExternalControllerStatus.open)
-        .ensureControllerSecret(),
+        .clearControllerSecret(),
   );
 }
 

@@ -672,7 +672,7 @@ DOMAIN,c.example,REJECT
   });
 
   test(
-    'makeRealProfileTask does not let a profile open a controller',
+    'makeRealProfileTask opens local controller without a secret unless closed or in safe mode',
     () async {
       for (final safeMode in [false, true]) {
         final result = await makeRealProfileTask(
@@ -700,14 +700,14 @@ DOMAIN,c.example,REJECT
         expect(config['external-controller-tls'], '');
         expect(config['external-controller-unix'], '');
         expect(config['external-controller-pipe'], '');
-        expect(config['external-controller'], '');
+        expect(config['external-controller'], safeMode ? '' : '127.0.0.1:9090');
         expect(config['secret'], '');
       }
     },
   );
 
   test(
-    'makeRealProfileTask writes the app secret over the profile one',
+    'makeRealProfileTask always clears controller secret even when legacy secret is set',
     () async {
       Future<YamlMap> build(PatchClashConfig realPatchConfig) async {
         final result = await makeRealProfileTask(
@@ -733,7 +733,7 @@ DOMAIN,c.example,REJECT
         ),
       );
       expect(open['external-controller'], '127.0.0.1:9090');
-      expect(open['secret'], 'from-the-app');
+      expect(open['secret'], '');
       expect(open['external-ui'], defaultExternalUiPath);
       expect(open['external-ui-url'], defaultExternalUiUrl);
 
@@ -742,17 +742,20 @@ DOMAIN,c.example,REJECT
           externalController: ExternalControllerStatus.close,
         ),
       );
+      expect(closed['external-controller'], '');
       expect(closed['secret'], '');
       expect(closed['external-ui'], defaultExternalUiPath);
       expect(closed['external-ui-url'], defaultExternalUiUrl);
-      final missingSecret = await build(
+
+      final openWithoutSecret = await build(
         const PatchClashConfig(
           externalController: ExternalControllerStatus.open,
         ),
       );
-      expect(missingSecret['external-controller'], '');
-      expect(missingSecret['external-ui'], defaultExternalUiPath);
-      expect(missingSecret['external-ui-url'], defaultExternalUiUrl);
+      expect(openWithoutSecret['external-controller'], '127.0.0.1:9090');
+      expect(openWithoutSecret['secret'], '');
+      expect(openWithoutSecret['external-ui'], defaultExternalUiPath);
+      expect(openWithoutSecret['external-ui-url'], defaultExternalUiUrl);
     },
   );
 

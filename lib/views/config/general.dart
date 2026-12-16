@@ -189,40 +189,15 @@ class AuthenticationPasswordItem extends ConsumerWidget {
   }
 }
 
-class ExternalControllerSecretItem extends ConsumerWidget {
-  const ExternalControllerSecretItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigTextItem(
-      title: (l) => l.externalControllerSecret,
-      maxLength: TextInputLimits.password,
-      selector: patchClashConfigProvider.select((state) => state.secret),
-      normalize: (value) => value.trim(),
-      onChanged: (ref, value) => ref
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(secret: value)),
-    );
-  }
-}
-
 class ZashboardPanelItem extends ConsumerWidget {
   const ZashboardPanelItem({super.key});
 
   @override
   Widget build(BuildContext context, ref) {
-    final controller = ref.watch(
-      patchClashConfigProvider.select(
-        (state) => (
-          externalController: state.externalController,
-          secret: state.secret,
-        ),
-      ),
+    final externalController = ref.watch(
+      patchClashConfigProvider.select((state) => state.externalController),
     );
-    final uri = buildZashboardUri(
-      externalController: controller.externalController,
-      secret: controller.secret,
-    );
+    final uri = buildZashboardUri(externalController: externalController);
     if (uri == null) {
       return const SizedBox.shrink();
     }
@@ -338,18 +313,14 @@ class GeneralView extends ConsumerWidget {
         title: (l) => l.externalController,
         select: (state) =>
             state.externalController == ExternalControllerStatus.open,
-        update: (state, value) => state
-            .copyWith(
-              externalController: value
-                  ? ExternalControllerStatus.open
-                  : ExternalControllerStatus.close,
-            )
-            .ensureControllerSecret(),
+        update: (state, value) => state.copyWith(
+          externalController: value
+              ? ExternalControllerStatus.open
+              : ExternalControllerStatus.close,
+          secret: '',
+        ),
       ),
-      if (externalController) ...const [
-        ExternalControllerSecretItem(),
-        ZashboardPanelItem(),
-      ],
+      if (externalController) const ZashboardPanelItem(),
       const AuthenticationItem(),
       if (authentication) ...const [
         AuthenticationAccountItem(),

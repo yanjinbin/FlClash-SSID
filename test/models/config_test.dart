@@ -742,53 +742,36 @@ void main() {
     });
   });
 
-  group('PatchClashConfig.ensureControllerSecret', () {
+  group('PatchClashConfig.clearControllerSecret', () {
     const open = PatchClashConfig(
       externalController: ExternalControllerStatus.open,
     );
 
-    test('leaves a closed controller without a secret as it is', () {
+    test('leaves a config without a secret as it is', () {
       const closed = PatchClashConfig(
         externalController: ExternalControllerStatus.close,
       );
 
-      expect(identical(closed.ensureControllerSecret(), closed), isTrue);
+      expect(identical(closed.clearControllerSecret(), closed), isTrue);
+      expect(identical(open.clearControllerSecret(), open), isTrue);
     });
 
-    test('gives an open controller a secret of its own', () {
-      final ensured = open.ensureControllerSecret();
+    test('clears any legacy controller secret on open or closed configs', () {
+      final clearedOpen = open
+          .copyWith(secret: 'legacy-secret')
+          .clearControllerSecret();
+      final clearedClosed = const PatchClashConfig(
+        externalController: ExternalControllerStatus.close,
+        secret: 'legacy-secret',
+      ).clearControllerSecret();
 
-      expect(ensured.secret, matches(RegExp(r'^[A-Za-z0-9]{32}$')));
-      expect(ensured.externalController, ExternalControllerStatus.open);
+      expect(clearedOpen.secret, isEmpty);
+      expect(clearedOpen.externalController, ExternalControllerStatus.open);
+      expect(clearedClosed.secret, isEmpty);
+      expect(clearedClosed.externalController, ExternalControllerStatus.close);
     });
 
-    test('is idempotent, so a secret the user chose or was shown stays', () {
-      final ensured = open.ensureControllerSecret();
-
-      expect(ensured.ensureControllerSecret().secret, ensured.secret);
-      expect(
-        open.copyWith(secret: 'mine').ensureControllerSecret().secret,
-        'mine',
-      );
-    });
-
-    test(
-      'drops the secret with the controller, and opening again rotates it',
-      () {
-        final first = open.ensureControllerSecret();
-        final closed = first
-            .copyWith(externalController: ExternalControllerStatus.close)
-            .ensureControllerSecret();
-        final second = closed
-            .copyWith(externalController: ExternalControllerStatus.open)
-            .ensureControllerSecret();
-
-        expect(closed.secret, isEmpty);
-        expect(second.secret, isNot(first.secret));
-      },
-    );
-
-    test('reaches the Core through the update params', () {
+    test('always sends an empty secret through the update params', () {
       final params = open
           .copyWith(secret: 'abc')
           .toUpdateParams(
@@ -796,8 +779,8 @@ void main() {
             options: const CoreOptions(testUrl: ''),
           );
 
-      expect(params.secret, 'abc');
-      expect(params.toJson()['secret'], 'abc');
+      expect(params.secret, isEmpty);
+      expect(params.toJson()['secret'], isEmpty);
     });
   });
 

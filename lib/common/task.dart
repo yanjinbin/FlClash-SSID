@@ -206,12 +206,11 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
 
   final controllerEnabled =
       !data.safeMode &&
-      realPatchConfig.externalController == ExternalControllerStatus.open &&
-      realPatchConfig.secret.isNotEmpty;
+      realPatchConfig.externalController == ExternalControllerStatus.open;
   rawConfig['external-controller'] = controllerEnabled
       ? realPatchConfig.externalController.value
       : '';
-  rawConfig['secret'] = realPatchConfig.secret;
+  rawConfig['secret'] = '';
   // mihomo serves the unix and pipe controllers without a secret, and the unix
   // one unlinks whatever sits at its path before opening it to everyone.
   rawConfig['external-controller-tls'] = '';

@@ -152,11 +152,8 @@ const defaultExternalUiUrl =
 
 Future<bool> Function(Uri uri) launchZashboardUrl = launchUrl;
 
-Uri? buildZashboardUri({
-  required ExternalControllerStatus externalController,
-  required String secret,
-}) {
-  if (externalController != ExternalControllerStatus.open || secret.isEmpty) {
+Uri? buildZashboardUri({required ExternalControllerStatus externalController}) {
+  if (externalController != ExternalControllerStatus.open) {
     return null;
   }
   final parts = externalController.value.split(':');
@@ -167,12 +164,7 @@ Uri? buildZashboardUri({
     host: host,
     port: int.tryParse(port) ?? 9090,
     path: '/ui/',
-    queryParameters: {
-      'host': host,
-      'hostname': host,
-      'port': port,
-      'secret': secret,
-    },
+    queryParameters: {'host': host, 'hostname': host, 'port': port},
   );
 }
 

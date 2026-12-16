@@ -156,7 +156,7 @@ void writeConfig(Ref ref, Config config) {
   ref.read(proxiesStyleSettingProvider.notifier).value =
       config.proxiesStyleProps;
   ref.read(patchClashConfigProvider.notifier).value = config.patchClashConfig
-      .ensureControllerSecret();
+      .clearControllerSecret();
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
   ref.read(wifiModeSettingProvider.notifier).value = config.wifiModeSettings;
 }
