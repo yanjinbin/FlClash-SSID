@@ -664,10 +664,12 @@ jobs:
           apks=(dist/*.apk)
           test "${#apks[@]}" -gt 0 || { echo '::error::No APK files found in dist/.' >&2; exit 1; }
           for apk in "${apks[@]}"; do
-            actual="$("$apksigner" verify --print-certs "$apk" \
-              | awk '/Signer #1 certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+            certs="$("$apksigner" verify --print-certs "$apk")"
+            printf '%s\n' "$certs"
+            actual="$(printf '%s\n' "$certs" \
+              | awk '/^Signer .*certificate SHA-256 digest:/ {print tolower($NF); exit}')"
             if [[ "$actual" != "$expected" ]]; then
-              echo "::error::$apk signed with $actual, expected $expected"
+              echo "::error::$apk signed with ${actual:-<none>}, expected $expected"
               exit 1
             fi
             echo "Verified $apk release signature: $actual"
