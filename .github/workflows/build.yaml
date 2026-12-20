@@ -667,7 +667,7 @@ jobs:
             certs="$("$apksigner" verify --print-certs "$apk")"
             printf '%s\n' "$certs"
             actual="$(printf '%s\n' "$certs" \
-              | awk '/^Signer .*certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+              | awk '/Signer.*certificate SHA-256 digest:/ {print tolower($NF); exit}')"
             if [[ "$actual" != "$expected" ]]; then
               echo "::error::$apk signed with ${actual:-<none>}, expected $expected"
               exit 1
