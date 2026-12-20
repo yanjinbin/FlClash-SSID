@@ -523,17 +523,32 @@ jobs:
 
       - name: Setup Android Signing
         if: startsWith(matrix.platform,'android')
+        shell: bash
         env:
           KEYSTORE: ${{ secrets.KEYSTORE }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          REQUIRE_RELEASE_SIGNING: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || inputs.release || inputs.release_tag != '' }}
         run: |
+          set -euo pipefail
           if [[ -z "$KEYSTORE" ]]; then
+            if [[ "$REQUIRE_RELEASE_SIGNING" == 'true' ]]; then
+              echo '::error::Android release builds require KEYSTORE, KEY_ALIAS, STORE_PASSWORD, and KEY_PASSWORD secrets.'
+              exit 1
+            fi
             echo 'No release keystore configured; using the development application ID and debug signing.'
             exit 0
           fi
+          for var in KEY_ALIAS STORE_PASSWORD KEY_PASSWORD; do
+            if [[ -z "${!var}" ]]; then
+              echo "::error::Missing Android signing secret: $var"
+              exit 1
+            fi
+          done
           printf '%s' "$KEYSTORE" | base64 --decode > android/app/keystore.jks
+          keytool -list -keystore android/app/keystore.jks \
+            -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" >/dev/null
           {
             printf 'keyAlias=%s\n' "$KEY_ALIAS"
             printf 'storePassword=%s\n' "$STORE_PASSWORD"
@@ -626,6 +641,37 @@ jobs:
             args+=(--arch '${{ matrix.arch }}')
           fi
           dart tool/package.dart ${{ matrix.platform }} "${args[@]}" -v
+
+      - name: Verify Android APK signing
+        if: startsWith(matrix.platform,'android')
+        shell: bash
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ ! -f android/app/keystore.jks ]]; then
+            exit 0
+          fi
+          expected="$(keytool -list -v -keystore android/app/keystore.jks \
+            -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" \
+            | awk '/SHA-?256:/ {gsub(/:/, "", $2); print tolower($2); exit}')"
+          test -n "$expected" || { echo '::error::Could not read keystore SHA-256 fingerprint.' >&2; exit 1; }
+          sdk_dir="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          apksigner="$(find "$sdk_dir/build-tools" -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
+          test -x "$apksigner" || { echo '::error::apksigner not found under Android SDK build-tools.' >&2; exit 1; }
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          test "${#apks[@]}" -gt 0 || { echo '::error::No APK files found in dist/.' >&2; exit 1; }
+          for apk in "${apks[@]}"; do
+            actual="$("$apksigner" verify --print-certs "$apk" \
+              | awk '/Signer #1 certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::$apk signed with $actual, expected $expected"
+              exit 1
+            fi
+            echo "Verified $apk release signature: $actual"
+          done
 
       - name: Upload
         uses: actions/upload-artifact@v4
@@ -870,7 +916,7 @@ jobs:
           - 更新检查改为本仓库 Release，按 ssid-<版本>-<构建号> 比较版本，不再询问上游；设置新增“禁止检查更新”和“跳过此版本”。
           - 保留本分支改动：macOS 关闭窗口后驻留菜单栏、可隐藏菜单栏图标、默认请求 Wi-Fi SSID 位置权限、仪表盘默认显示全部卡片（系统代理除外）。
           - 安装包校验值见 release 中的 SHA256SUMS 文件，包清单见 manifest.json。
-          - macOS ARM64 安装包单独构建，编译完成后补传；未配置 Android 发布密钥时，APK 使用开发应用标识和调试签名。
+          - macOS ARM64 安装包单独构建，编译完成后补传；Android 发布包使用固定发布密钥签名，支持覆盖安装与自动更新。
           EOF
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             tag_sha=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
