@@ -104,6 +104,13 @@ void main() {
         installedReleaseVersion('1.2.0', builtTag: 'v1.2.0-pre.3+1').toString(),
         'v1.2.0-pre.3+1',
       );
+      expect(
+        installedReleaseVersion(
+          '0.9.5',
+          builtTag: 'ssid-0.9.5-2026122501',
+        ).toString(),
+        'v0.9.5+2026122501',
+      );
     });
 
     test('falls back to the version name of an untagged build', () {
@@ -137,6 +144,10 @@ void main() {
       expect(
         installedVersionLabel('0.9.5', builtTag: 'v0.9.5-2026121119'),
         'v0.9.5-2026121119',
+      );
+      expect(
+        installedVersionLabel('0.9.5', builtTag: 'ssid-0.9.5-2026122501'),
+        'v0.9.5-2026122501',
       );
     });
 

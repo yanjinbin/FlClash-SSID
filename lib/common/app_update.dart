@@ -76,7 +76,8 @@ ReleaseVersion installedReleaseVersion(
   String packageVersion, {
   String builtTag = _builtReleaseTag,
 }) {
-  return ReleaseVersion.tryParse(builtTag) ??
+  final tag = isForkTag(builtTag) ? appVersionOfTag(builtTag) : builtTag;
+  return ReleaseVersion.tryParse(tag) ??
       ReleaseVersion.tryParse(packageVersion) ??
       const ReleaseVersion(0, 0, 0);
 }
@@ -85,7 +86,10 @@ ReleaseVersion installedReleaseVersion(
 String installedVersionLabel(
   String packageVersion, {
   String builtTag = _builtReleaseTag,
-}) => ReleaseVersion.tryParse(builtTag)?.toString() ?? 'v$packageVersion';
+}) {
+  final label = isForkTag(builtTag) ? releaseLabelOfTag(builtTag) : builtTag;
+  return ReleaseVersion.tryParse(label)?.toString() ?? 'v$packageVersion';
+}
 
 /// The installed version as the update card sets it beside a tag without its
 /// leading `v`.

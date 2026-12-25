@@ -50,6 +50,7 @@ trap cleanup EXIT
 git submodule update --init --recursive
 bash tool/fetch_ca.sh
 flutter pub get
-version="$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)"
-FLUTTER_MACOS_ARM64_ONLY=true dart tool/package.dart macos --tag "v$version" --env stable --out "$out"
+version="$(sed -n 's/^version: //p' pubspec.yaml)"
+package_tag="v${version//+/-}"
+FLUTTER_MACOS_ARM64_ONLY=true dart tool/package.dart macos --tag "$package_tag" --env stable --out "$out"
 bash tool/attach_release.sh "$tag" "$out"

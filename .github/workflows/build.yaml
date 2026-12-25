@@ -684,8 +684,10 @@ jobs:
 
   fork-build:
     name: Fork build
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.repository != 'chen08209/FlClash' || startsWith(github.ref, 'refs/tags/v')))
-    needs: [version, build-matrix]
+    # Waits for the macOS arm64 build so it lands first, but runs whatever the
+    # outcome, keeping a skipped or cancelled macOS job from holding back the rest.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.repository != 'chen08209/FlClash' || startsWith(github.ref, 'refs/tags/v')))) }}
+    needs: [version, build-matrix, fork-macos-arm64]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

@@ -106,7 +106,7 @@ void main() {
     final result = release();
 
     expect(result.exitCode, 0, reason: '${result.stderr}');
-    const build = 'tool/package.dart macos --tag v1.0.0 --env stable';
+    const build = 'tool/package.dart macos --tag v1.0.0-1 --env stable';
     expect(calls(), ['/sdk/go1.27.1/bin roots $build', 'attach ssid-1.0.0-1']);
     expect(run('git', ['status', '--porcelain']).stdout, isEmpty);
   });
