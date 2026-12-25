@@ -147,6 +147,8 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
       switch (error) {
         AgeSecretKeyRequiredException() =>
           appLocalizations.ageSecretKeyRequiredTip,
+        SubscriptionExpiredException(:final statusCode) =>
+          appLocalizations.subscriptionExpiredTip(statusCode),
         ReleaseNotVerifiedException() => appLocalizations.updateNotVerified,
         SystemDownloadException() => appLocalizations.updateDownloadFailed,
         CoreMethodException(code: 'rule_set_empty') =>

@@ -647,6 +647,7 @@
   "networkCancelledError": "La requête a été annulée",
   "networkAccessDeniedError": "Le serveur a refusé l’accès (HTTP {code}). Le lien a peut-être expiré, ou les identifiants sont incorrects",
   "networkNotFoundError": "Rien n’a été trouvé à cette adresse (HTTP {code}). Vérifiez que l’URL est correcte",
+  "subscriptionExpiredTip": "Le lien d’abonnement n’est plus valide (HTTP {code}), veuillez vous réabonner",
   "networkRateLimitedError": "Trop de requêtes (HTTP 429). Patientez un instant puis réessayez",
   "networkServerError": "Le serveur a rencontré un problème (HTTP {code}). Réessayez plus tard",
   "networkBadResponseError": "Le serveur a rejeté la requête (HTTP {code})",

@@ -2166,6 +2166,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String subscriptionExpiredTip(Object code) {
+    return 'Ссылка подписки недействительна (HTTP $code), оформите подписку повторно';
+  }
+
+  @override
   String get networkRateLimitedError =>
       'Слишком много запросов (HTTP 429). Подождите немного и повторите попытку';
 

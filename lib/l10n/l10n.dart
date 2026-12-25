@@ -3993,6 +3993,12 @@ abstract class AppLocalizations {
   /// **'Nothing was found at this address (HTTP {code}). Check that the URL is correct'**
   String networkNotFoundError(Object code);
 
+  /// No description provided for @subscriptionExpiredTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription link is invalid (HTTP {code}), please re-subscribe'**
+  String subscriptionExpiredTip(Object code);
+
   /// No description provided for @networkRateLimitedError.
   ///
   /// In en, this message translates to:

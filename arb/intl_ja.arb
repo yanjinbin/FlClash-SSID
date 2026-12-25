@@ -647,6 +647,7 @@
   "networkCancelledError": "リクエストはキャンセルされました",
   "networkAccessDeniedError": "サーバーがアクセスを拒否しました（HTTP {code}）。リンクの期限切れか、認証情報が誤っている可能性があります",
   "networkNotFoundError": "このアドレスには何も見つかりませんでした（HTTP {code}）。URL が正しいか確認してください",
+  "subscriptionExpiredTip": "サブスクリプションリンクが無効です（HTTP {code}）。再購読してください",
   "networkRateLimitedError": "リクエストが多すぎます（HTTP 429）。しばらく待ってから再試行してください",
   "networkServerError": "サーバーで問題が発生しました（HTTP {code}）。しばらくしてから再試行してください",
   "networkBadResponseError": "サーバーがリクエストを拒否しました（HTTP {code}）",

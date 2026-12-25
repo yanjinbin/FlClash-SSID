@@ -54,10 +54,9 @@ void main() {
   group('Profile factories', () {
     test('normal takes its type from whether it has a url', () {
       expect(Profile.normal().type, ProfileType.file);
-      expect(
-        Profile.normal(url: 'https://example.com/profile.yaml').type,
-        ProfileType.url,
-      );
+      final remote = Profile.normal(url: 'https://example.com/profile.yaml');
+      expect(remote.type, ProfileType.url);
+      expect(remote.autoUpdateDuration, const Duration(days: 1));
     });
 
     test('custom never updates itself', () {

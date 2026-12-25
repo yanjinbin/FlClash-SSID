@@ -647,6 +647,7 @@
   "networkCancelledError": "요청이 취소되었습니다",
   "networkAccessDeniedError": "서버가 접근을 거부했습니다(HTTP {code}). 링크가 만료되었거나 자격 증명이 잘못되었을 수 있습니다",
   "networkNotFoundError": "이 주소에서 아무것도 찾지 못했습니다(HTTP {code}). URL이 올바른지 확인하세요",
+  "subscriptionExpiredTip": "구독 링크가 유효하지 않습니다(HTTP {code}). 다시 구독해 주세요",
   "networkRateLimitedError": "요청이 너무 많습니다(HTTP 429). 잠시 후 다시 시도하세요",
   "networkServerError": "서버에 문제가 발생했습니다(HTTP {code}). 나중에 다시 시도하세요",
   "networkBadResponseError": "서버가 요청을 거부했습니다(HTTP {code})",

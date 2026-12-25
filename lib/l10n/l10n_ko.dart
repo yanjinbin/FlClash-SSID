@@ -2114,6 +2114,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String subscriptionExpiredTip(Object code) {
+    return '구독 링크가 유효하지 않습니다(HTTP $code). 다시 구독해 주세요';
+  }
+
+  @override
   String get networkRateLimitedError => '요청이 너무 많습니다(HTTP 429). 잠시 후 다시 시도하세요';
 
   @override

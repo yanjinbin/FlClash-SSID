@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -7,6 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
@@ -14,6 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:yaml/yaml.dart';
 
 import '../helpers/app_paths.dart';
@@ -21,6 +24,15 @@ import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
 class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
+
+class _RecordingSetupAction extends SetupAction {
+  final applySilenceCalls = <bool>[];
+
+  @override
+  void applyProfileDebounce({bool silence = false, bool force = false}) {
+    applySilenceCalls.add(silence);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -217,5 +229,383 @@ void main() {
       expect(container.read(profilesProvider), isEmpty);
       verifyNever(() => core.validateConfig(any()));
     });
+  });
+
+  group('addProfileFromLink selection and URL reuse', () {
+    late HttpServer server;
+    late Map<
+      String,
+      ({int statusCode, String body, Map<String, String> headers})
+    >
+    responses;
+
+    setUpAll(() async {
+      globalState.packageInfo = PackageInfo(
+        appName: 'FlClash',
+        packageName: 'com.follow.clash',
+        version: '1.0.0',
+        buildNumber: '1',
+      );
+      responses = {};
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((req) async {
+        final reply = responses[req.uri.path];
+        if (reply == null) {
+          req.response.statusCode = HttpStatus.notFound;
+        } else {
+          req.response.statusCode = reply.statusCode;
+          reply.headers.forEach(req.response.headers.set);
+          req.response.write(reply.body);
+        }
+        await req.response.close();
+      });
+    });
+
+    tearDownAll(() => server.close(force: true));
+
+    setUp(() {
+      responses = {};
+      final bindingOverrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = bindingOverrides);
+    });
+
+    String urlFor(String path) =>
+        'http://${server.address.address}:${server.port}$path';
+
+    ProviderContainer makeContainer({
+      required List<Profile> profiles,
+      required int? currentProfileId,
+      _RecordingSetupAction? setupAction,
+    }) {
+      final scoped = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles(profiles)),
+          currentProfileIdProvider.overrideWithBuild(
+            (_, _) => currentProfileId,
+          ),
+          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          if (setupAction != null)
+            setupActionProvider.overrideWith(() => setupAction),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      globalState.container = scoped;
+      scoped.listen(currentProfileIdProvider, (_, _) {});
+      return scoped;
+    }
+
+    test('selects a newly added subscription over the previous one', () async {
+      final oldProfile = Profile.normal(label: 'Old', url: urlFor('/old.yaml'));
+      final newUrl = urlFor('/new.yaml');
+      responses['/new.yaml'] = (
+        statusCode: HttpStatus.ok,
+        body: 'proxies: []\n',
+        headers: const {'content-disposition': 'attachment; filename="Fresh"'},
+      );
+      final scoped = makeContainer(
+        profiles: [oldProfile],
+        currentProfileId: oldProfile.id,
+      );
+
+      await scoped
+          .read(profilesActionProvider.notifier)
+          .addProfileFromLink(newUrl);
+
+      final profiles = scoped.read(profilesProvider);
+      expect(profiles, hasLength(2));
+      final added = profiles.firstWhere((item) => item.url == newUrl);
+      expect(added.label, 'Fresh');
+      expect(scoped.read(currentProfileIdProvider), added.id);
+    });
+
+    test(
+      'updates an existing profile with the same URL in place and selects it',
+      () async {
+        final oldProfile = Profile.normal(
+          label: 'Old',
+          url: urlFor('/old.yaml'),
+        );
+        final subUrl = urlFor('/sub.yaml');
+        final existing = Profile.normal(
+          label: 'Sub',
+          url: subUrl,
+        ).copyWith(selectedMap: const {'Proxy': 'JP'});
+        responses['/sub.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'proxies:\n  - name: JP\n',
+          headers: const {
+            'subscription-userinfo': 'upload=1; download=2; total=100',
+          },
+        );
+        final scoped = makeContainer(
+          profiles: [oldProfile, existing],
+          currentProfileId: oldProfile.id,
+        );
+
+        await scoped
+            .read(profilesActionProvider.notifier)
+            .addProfileFromLink(subUrl);
+
+        final profiles = scoped.read(profilesProvider);
+        expect(profiles, hasLength(2));
+        final updated = profiles.getProfile(existing.id)!;
+        expect(updated.label, 'Sub');
+        expect(updated.selectedMap, {'Proxy': 'JP'});
+        expect(updated.subscriptionInfo?.total, 100);
+        expect(
+          await (await updated.file).readAsString(),
+          'proxies:\n  - name: JP\n',
+        );
+        expect(scoped.read(currentProfileIdProvider), existing.id);
+      },
+    );
+
+    test(
+      're-applies the profile when updating the already selected URL',
+      () async {
+        final subUrl = urlFor('/active.yaml');
+        final active = Profile.normal(label: 'Active', url: subUrl);
+        responses['/active.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'proxies:\n  - name: SG\n',
+          headers: const {},
+        );
+        final setupAction = _RecordingSetupAction();
+        final scoped = makeContainer(
+          profiles: [active],
+          currentProfileId: active.id,
+          setupAction: setupAction,
+        );
+
+        await scoped
+            .read(profilesActionProvider.notifier)
+            .addProfileFromLink(subUrl);
+
+        expect(scoped.read(profilesProvider), hasLength(1));
+        expect(scoped.read(currentProfileIdProvider), active.id);
+        expect(setupAction.applySilenceCalls, [true]);
+        expect(
+          await (await active.file).readAsString(),
+          'proxies:\n  - name: SG\n',
+        );
+      },
+    );
+
+    test('selects a newly added share link over the previous one', () async {
+      final oldProfile = Profile.normal(label: 'Old', url: urlFor('/old.yaml'));
+      const link = 'vless://id@hk.example.com:443#HK';
+      decodesTo(link, [
+        {'name': 'HK', 'type': 'vless', 'server': 'hk.example.com'},
+      ]);
+      final scoped = makeContainer(
+        profiles: [oldProfile],
+        currentProfileId: oldProfile.id,
+      );
+
+      await scoped
+          .read(profilesActionProvider.notifier)
+          .addProfileFromLink(link);
+
+      final profiles = scoped.read(profilesProvider);
+      expect(profiles, hasLength(2));
+      final added = profiles.firstWhere((item) => item.id != oldProfile.id);
+      expect(scoped.read(currentProfileIdProvider), added.id);
+    });
+
+    testWidgets(
+      'keeps the previous selection when downloading or validation fails',
+      (tester) async {
+        final oldProfile = Profile.normal(
+          label: 'Old',
+          url: urlFor('/old.yaml'),
+        );
+        final badUrl = urlFor('/bad.yaml');
+        final existing = Profile.normal(label: 'Existing', url: badUrl);
+        responses['/bad.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'not yaml',
+          headers: const {},
+        );
+        when(
+          () => core.validateConfig(any()),
+        ).thenAnswer((_) async => 'invalid config');
+        when(() => core.convertProxies(any())).thenAnswer((_) async => []);
+        final scoped = makeContainer(
+          profiles: [oldProfile, existing],
+          currentProfileId: oldProfile.id,
+        );
+        const size = Size(1200, 1000);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        scoped.read(viewSizeProvider.notifier).value = size;
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: scoped,
+            child: const TestApp(child: SizedBox()),
+          ),
+        );
+
+        await tester.runAsync(
+          () => scoped
+              .read(profilesActionProvider.notifier)
+              .addProfileFromLink(badUrl),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        expect(scoped.read(currentProfileIdProvider), oldProfile.id);
+        expect(scoped.read(profilesProvider), hasLength(2));
+      },
+    );
+
+    test(
+      'auto-updates daily by default and honors profile-update-interval',
+      () async {
+        final subUrl = urlFor('/daily.yaml');
+        final due = Profile.normal(label: 'Daily', url: subUrl).copyWith(
+          lastUpdateDate: DateTime.now().subtract(const Duration(hours: 25)),
+        );
+        responses['/daily.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'proxies:\n  - name: US\n',
+          headers: const {'profile-update-interval': '12'},
+        );
+        final scoped = makeContainer(profiles: [due], currentProfileId: null);
+
+        await scoped.read(profilesActionProvider.notifier).autoUpdateProfiles();
+
+        final updated = scoped.read(profilesProvider).getProfile(due.id)!;
+        expect(updated.autoUpdateDuration, const Duration(hours: 12));
+        expect(
+          await (await updated.file).readAsString(),
+          'proxies:\n  - name: US\n',
+        );
+      },
+    );
+
+    test(
+      'throws SubscriptionExpiredException on 404 and keeps DioException on 500',
+      () async {
+        final missingUrl = urlFor('/missing.yaml');
+        final serverErrorUrl = urlFor('/500.yaml');
+        responses['/500.yaml'] = (
+          statusCode: HttpStatus.internalServerError,
+          body: 'boom',
+          headers: const {},
+        );
+        final missing = Profile.normal(label: 'Missing', url: missingUrl);
+        final failing = Profile.normal(label: 'Failing', url: serverErrorUrl);
+        final scoped = makeContainer(
+          profiles: [missing, failing],
+          currentProfileId: null,
+        );
+        final action = scoped.read(profilesActionProvider.notifier);
+
+        await expectLater(
+          action.updateProfile(missing),
+          throwsA(
+            isA<SubscriptionExpiredException>().having(
+              (e) => e.statusCode,
+              'statusCode',
+              404,
+            ),
+          ),
+        );
+        expect(
+          userFacingErrorMessage(
+            const SubscriptionExpiredException(404),
+            currentAppLocalizations,
+          ),
+          currentAppLocalizations.subscriptionExpiredTip(404),
+        );
+        await expectLater(
+          action.updateProfile(failing),
+          throwsA(isA<DioException>()),
+        );
+      },
+    );
+
+    testWidgets(
+      'autoUpdateProfiles alerts once when a subscription returns 404 and resets after recovery',
+      (tester) async {
+        final subUrl = urlFor('/gone.yaml');
+        final serverErrorUrl = urlFor('/500-auto.yaml');
+        responses['/500-auto.yaml'] = (
+          statusCode: HttpStatus.internalServerError,
+          body: 'boom',
+          headers: const {},
+        );
+        final expired = Profile.normal(label: 'MySub', url: subUrl).copyWith(
+          lastUpdateDate: DateTime.now().subtract(const Duration(hours: 25)),
+        );
+        final transient = Profile.normal(label: 'Temp', url: serverErrorUrl)
+            .copyWith(
+              lastUpdateDate: DateTime.now().subtract(
+                const Duration(hours: 25),
+              ),
+            );
+        final scoped = makeContainer(
+          profiles: [expired, transient],
+          currentProfileId: null,
+        );
+        const size = Size(1200, 1000);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        scoped.read(viewSizeProvider.notifier).value = size;
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: scoped,
+            child: const TestApp(child: SizedBox()),
+          ),
+        );
+
+        final action = scoped.read(profilesActionProvider.notifier);
+        await tester.runAsync(action.autoUpdateProfiles);
+        await tester.pumpAndSettle();
+
+        final l10n = currentAppLocalizations;
+        final expectedText = l10n.failedItem(
+          'MySub',
+          l10n.subscriptionExpiredTip(404),
+        );
+        expect(find.text(expectedText), findsOne);
+        expect(find.textContaining('Temp'), findsNothing);
+
+        await tester.tap(find.text(l10n.confirm));
+        await tester.pumpAndSettle();
+        expect(find.text(expectedText), findsNothing);
+
+        await tester.runAsync(action.autoUpdateProfiles);
+        await tester.pumpAndSettle();
+        expect(find.text(expectedText), findsNothing);
+
+        responses['/gone.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'proxies: []\n',
+          headers: const {},
+        );
+        await tester.runAsync(() => action.updateProfile(expired));
+        responses.remove('/gone.yaml');
+        scoped
+            .read(profilesProvider.notifier)
+            .put(
+              scoped
+                  .read(profilesProvider)
+                  .getProfile(expired.id)!
+                  .copyWith(
+                    lastUpdateDate: DateTime.now().subtract(
+                      const Duration(hours: 25),
+                    ),
+                  ),
+            );
+
+        await tester.runAsync(action.autoUpdateProfiles);
+        await tester.pumpAndSettle();
+        expect(find.text(expectedText), findsOne);
+      },
+    );
   });
 }

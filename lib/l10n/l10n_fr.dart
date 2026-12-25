@@ -2190,6 +2190,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String subscriptionExpiredTip(Object code) {
+    return 'Le lien d’abonnement n’est plus valide (HTTP $code), veuillez vous réabonner';
+  }
+
+  @override
   String get networkRateLimitedError =>
       'Trop de requêtes (HTTP 429). Patientez un instant puis réessayez';
 

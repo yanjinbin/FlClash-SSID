@@ -2,6 +2,8 @@ part of '../action.dart';
 
 @Riverpod(keepAlive: true)
 class ProfilesAction extends _$ProfilesAction {
+  final _notifiedExpiredSubscriptions = <(int, String)>{};
+
   CoreController get _core => ref.read(coreHandlerProvider);
 
   @override
@@ -57,6 +59,7 @@ class ProfilesAction extends _$ProfilesAction {
   }
 
   Future<void> deleteProfile(int id) async {
+    _notifiedExpiredSubscriptions.removeWhere((entry) => entry.$1 == id);
     await ref.read(profilesProvider.notifier).del(id);
     await clearEffect(id);
     final currentProfileId = ref.read(currentProfileIdProvider);
@@ -77,6 +80,7 @@ class ProfilesAction extends _$ProfilesAction {
   }
 
   Future<void> autoUpdateProfiles() async {
+    final expiredFailures = <UpdatingMessage>[];
     for (final id in [
       for (final profile in ref.read(profilesProvider)) profile.id,
     ]) {
@@ -90,15 +94,39 @@ class ProfilesAction extends _$ProfilesAction {
       }
       try {
         await updateProfile(profile);
+      } on SubscriptionExpiredException catch (e) {
+        commonPrint.log(compactError(e), logLevel: LogLevel.warning);
+        if (globalState.navigatorKey.currentContext != null &&
+            _notifiedExpiredSubscriptions.add((profile.id, profile.url))) {
+          expiredFailures.add(
+            UpdatingMessage(
+              label: profile.realLabel,
+              message: userFacingErrorMessage(e, currentAppLocalizations),
+            ),
+          );
+        }
       } catch (e) {
         commonPrint.log(compactError(e), logLevel: LogLevel.warning);
       }
     }
+    if (expiredFailures.isNotEmpty) {
+      final appLocalizations = currentAppLocalizations;
+      final text = [
+        for (final failure in expiredFailures)
+          appLocalizations.failedItem(failure.label, failure.message),
+      ].join('\n');
+      unawaited(
+        dialogs.showAlert(
+          title: appLocalizations.update,
+          message: TextSpan(text: text),
+        ),
+      );
+    }
   }
 
-  void putProfile(Profile profile) {
+  void putProfile(Profile profile, {bool select = false}) {
     ref.read(profilesProvider.notifier).put(profile);
-    if (ref.read(currentProfileIdProvider) != null) return;
+    if (!select && ref.read(currentProfileIdProvider) != null) return;
     ref.read(currentProfileIdProvider.notifier).value = profile.id;
   }
 
@@ -184,6 +212,9 @@ class ProfilesAction extends _$ProfilesAction {
       final updated = await profile.update(
         validate: (path, key) => _core.validateProfile(path, key),
       );
+      _notifiedExpiredSubscriptions.removeWhere(
+        (entry) => entry.$1 == profile.id,
+      );
       // The download can take minutes; edits and deletes made meanwhile win.
       final latest = ref.read(profilesProvider).getProfile(profile.id);
       if (latest == null) {
@@ -194,6 +225,10 @@ class ProfilesAction extends _$ProfilesAction {
         label: latest.label.takeFirstValid([updated.label]),
         subscriptionInfo: updated.subscriptionInfo,
         lastUpdateDate: updated.lastUpdateDate,
+        autoUpdateDuration:
+            updated.autoUpdateDuration != profile.autoUpdateDuration
+            ? updated.autoUpdateDuration
+            : latest.autoUpdateDuration,
       );
       ref.read(profilesProvider.notifier).put(newProfile);
       if (profile.id == ref.read(currentProfileIdProvider)) {
@@ -386,28 +421,79 @@ class ProfilesAction extends _$ProfilesAction {
     ref.read(currentPageLabelProvider.notifier).value = PageLabel.profiles;
   }
 
+  Profile? _findProfileByUrl(String url) {
+    final current = ref.read(currentProfileProvider);
+    if (current != null &&
+        current.type == ProfileType.url &&
+        current.url == url) {
+      return current;
+    }
+    for (final profile in ref.read(profilesProvider)) {
+      if (profile.type == ProfileType.url && profile.url == url) {
+        return profile;
+      }
+    }
+    return null;
+  }
+
   Future<void> addProfileFromLink(
     String link, {
     String? label,
     String ageSecretKey = '',
   }) async {
     _showProfiles();
+    final existing = link.isShareLink ? null : _findProfileByUrl(link);
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,
       () => link.isShareLink
           ? _fromShareLinks(Profile.normal(label: label), [link])
           : _withAgeSecretKey(
-              Profile.normal(
-                label: label,
-                url: link,
-              ).copyWith(ageSecretKey: ageSecretKey),
+              existing != null
+                  ? existing.copyWith(
+                      ageSecretKey: ageSecretKey.isNotEmpty
+                          ? ageSecretKey
+                          : existing.ageSecretKey,
+                    )
+                  : Profile.normal(
+                      label: label,
+                      url: link,
+                    ).copyWith(ageSecretKey: ageSecretKey),
               _download,
             ),
       title: currentAppLocalizations.addProfile,
     );
-    if (profile != null) {
-      putProfile(profile);
+    if (profile == null) {
+      return;
     }
+    if (existing != null) {
+      _notifiedExpiredSubscriptions.removeWhere(
+        (entry) => entry.$1 == existing.id,
+      );
+      final latest = ref.read(profilesProvider).getProfile(existing.id);
+      if (latest == null) {
+        await clearEffect(existing.id);
+        return;
+      }
+      final updated = latest.copyWith(
+        label: label.takeFirstValid([latest.label, profile.label]),
+        subscriptionInfo: profile.subscriptionInfo,
+        lastUpdateDate: profile.lastUpdateDate,
+        ageSecretKey: profile.ageSecretKey,
+        autoUpdateDuration:
+            profile.autoUpdateDuration != existing.autoUpdateDuration
+            ? profile.autoUpdateDuration
+            : latest.autoUpdateDuration,
+      );
+      final wasCurrent = ref.read(currentProfileIdProvider) == updated.id;
+      putProfile(updated, select: true);
+      if (wasCurrent) {
+        ref
+            .read(setupActionProvider.notifier)
+            .applyProfileDebounce(silence: true);
+      }
+      return;
+    }
+    putProfile(profile, select: true);
   }
 
   /// Ids are taken up front so the list keeps the order of [links]; the share

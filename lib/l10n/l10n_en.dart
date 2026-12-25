@@ -2167,6 +2167,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String subscriptionExpiredTip(Object code) {
+    return 'Subscription link is invalid (HTTP $code), please re-subscribe';
+  }
+
+  @override
   String get networkRateLimitedError =>
       'Too many requests (HTTP 429). Wait a moment and try again';
 

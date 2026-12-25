@@ -2064,6 +2064,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String subscriptionExpiredTip(Object code) {
+    return 'サブスクリプションリンクが無効です（HTTP $code）。再購読してください';
+  }
+
+  @override
   String get networkRateLimitedError =>
       'リクエストが多すぎます（HTTP 429）。しばらく待ってから再試行してください';
 

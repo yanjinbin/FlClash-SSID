@@ -647,6 +647,7 @@
   "networkCancelledError": "Запрос отменён",
   "networkAccessDeniedError": "Сервер запретил доступ (HTTP {code}). Возможно, ссылка устарела или учётные данные неверны",
   "networkNotFoundError": "По этому адресу ничего не найдено (HTTP {code}). Проверьте правильность URL",
+  "subscriptionExpiredTip": "Ссылка подписки недействительна (HTTP {code}), оформите подписку повторно",
   "networkRateLimitedError": "Слишком много запросов (HTTP 429). Подождите немного и повторите попытку",
   "networkServerError": "На сервере произошла ошибка (HTTP {code}). Повторите попытку позже",
   "networkBadResponseError": "Сервер отклонил запрос (HTTP {code})",

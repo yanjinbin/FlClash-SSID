@@ -647,6 +647,7 @@
   "networkCancelledError": "Se canceló la solicitud",
   "networkAccessDeniedError": "El servidor denegó el acceso (HTTP {code}). Puede que el enlace haya caducado o que las credenciales sean incorrectas",
   "networkNotFoundError": "No se encontró nada en esta dirección (HTTP {code}). Comprueba que la URL sea correcta",
+  "subscriptionExpiredTip": "El enlace de suscripción no es válido (HTTP {code}), vuelve a suscribirte",
   "networkRateLimitedError": "Demasiadas solicitudes (HTTP 429). Espera un momento e inténtalo de nuevo",
   "networkServerError": "El servidor tuvo un problema (HTTP {code}). Inténtalo de nuevo más tarde",
   "networkBadResponseError": "El servidor rechazó la solicitud (HTTP {code})",

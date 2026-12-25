@@ -647,6 +647,7 @@
   "networkCancelledError": "请求已取消",
   "networkAccessDeniedError": "服务器拒绝访问（HTTP {code}），链接可能已过期或凭据有误",
   "networkNotFoundError": "该地址下没有内容（HTTP {code}），请确认链接是否正确",
+  "subscriptionExpiredTip": "订阅链接已失效（HTTP {code}），请重新订阅",
   "networkRateLimitedError": "请求过于频繁（HTTP 429），请稍后再试",
   "networkServerError": "服务器出现问题（HTTP {code}），请稍后再试",
   "networkBadResponseError": "服务器拒绝了请求（HTTP {code}）",

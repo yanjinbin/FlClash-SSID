@@ -11,6 +11,15 @@ final class AgeSecretKeyRequiredException implements Exception {
   const AgeSecretKeyRequiredException();
 }
 
+final class SubscriptionExpiredException implements Exception {
+  final int statusCode;
+
+  const SubscriptionExpiredException(this.statusCode);
+
+  @override
+  String toString() => 'SubscriptionExpiredException: $statusCode';
+}
+
 /// [reason] is DownloadManager's COLUMN_REASON, null without a download.
 final class SystemDownloadException implements Exception {
   final int? reason;

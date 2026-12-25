@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart' show DioException, DioExceptionType, Response;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -135,6 +136,13 @@ extension ProfilesExt on List<Profile> {
   }
 }
 
+const _expiredSubscriptionStatusCodes = {401, 403, 404, 410};
+
+Duration? _parseUpdateInterval(String? raw) {
+  final hours = int.tryParse(raw?.trim() ?? '');
+  return hours != null && hours > 0 ? Duration(hours: hours) : null;
+}
+
 extension ProfileExtension on Profile {
   bool get realAutoUpdate => type == ProfileType.url && autoUpdate;
 
@@ -183,15 +191,30 @@ extension ProfileExtension on Profile {
   }
 
   Future<Profile> update({required ValidateConfig validate}) async {
-    final response = await request.getFileResponseForUrl(url);
+    final Response<Uint8List> response;
+    try {
+      response = await request.getFileResponseForUrl(url);
+    } on DioException catch (error) {
+      final statusCode = error.response?.statusCode;
+      if (error.type == DioExceptionType.badResponse &&
+          statusCode != null &&
+          _expiredSubscriptionStatusCodes.contains(statusCode)) {
+        throw SubscriptionExpiredException(statusCode);
+      }
+      rethrow;
+    }
     final disposition = response.headers.value('content-disposition');
     final userinfo = response.headers.value('subscription-userinfo');
+    final updateInterval = _parseUpdateInterval(
+      response.headers.value('profile-update-interval'),
+    );
     return copyWith(
       label: label.takeFirstValid([
         getFileNameForDisposition(disposition),
         defaultLabel,
       ]),
       subscriptionInfo: SubscriptionInfo.formHString(userinfo),
+      autoUpdateDuration: updateInterval ?? autoUpdateDuration,
     ).saveFile(
       decompressUnlabeled(response.data ?? Uint8List(0)),
       validate: validate,

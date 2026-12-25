@@ -2049,6 +2049,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String subscriptionExpiredTip(Object code) {
+    return '订阅链接已失效（HTTP $code），请重新订阅';
+  }
+
+  @override
   String get networkRateLimitedError => '请求过于频繁（HTTP 429），请稍后再试';
 
   @override
