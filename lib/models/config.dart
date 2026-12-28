@@ -392,8 +392,8 @@ extension WindowPropsExt on WindowProps {
 abstract class VpnProps with _$VpnProps {
   const factory VpnProps({
     @Default(true) bool enable,
-    @Default(true) bool systemProxy,
-    @Default(true) bool ipv6,
+    @Default(false) bool systemProxy,
+    @Default(false) bool ipv6,
     @Default(false) bool allowBypass,
     @Default(true) bool dnsHijacking,
     @Default(defaultAccessControlProps) AccessControlProps accessControlProps,

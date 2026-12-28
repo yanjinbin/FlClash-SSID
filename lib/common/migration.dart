@@ -91,7 +91,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 11;
+  static const upgradeVersion = 12;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -105,6 +105,7 @@ class Migration {
     9: _hardenVpnDefaults,
     10: _enableLocalZashboard,
     11: _addResetProxyGroupsCard,
+    12: _optimizeVpnDefaults,
   };
 
   Future<Config> run() async {
@@ -318,6 +319,10 @@ Config _hardenVpnDefaults(Config config) => config.copyWith(
     allowBypass: false,
     dnsHijacking: true,
   ),
+);
+
+Config _optimizeVpnDefaults(Config config) => config.copyWith(
+  vpnProps: config.vpnProps.copyWith(systemProxy: false, ipv6: false),
 );
 
 Config _enableLocalZashboard(Config config) {

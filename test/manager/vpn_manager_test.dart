@@ -112,6 +112,8 @@ void main() {
     tester,
   ) async {
     await pumpVpnManager(tester);
+    updateVpn((state) => state.copyWith(systemProxy: true));
+    await settle(tester);
     startService();
 
     container

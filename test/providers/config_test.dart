@@ -55,7 +55,8 @@ void main() {
     test('default value has enable true', () {
       final value = container.read(vpnSettingProvider);
       expect(value.enable, true);
-      expect(value.systemProxy, true);
+      expect(value.systemProxy, false);
+      expect(value.ipv6, false);
     });
 
     test('can update state', () {

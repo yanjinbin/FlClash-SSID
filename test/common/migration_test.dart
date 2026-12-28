@@ -543,12 +543,45 @@ void main() {
         }
 
         final hardened = await upgrade(8);
-        expect(hardened.ipv6, isTrue);
+        expect(hardened.systemProxy, isFalse);
+        expect(hardened.ipv6, isFalse);
         expect(hardened.allowBypass, isFalse);
         expect(hardened.dnsHijacking, isTrue);
 
         final untouched = await upgrade(9);
+        expect(untouched.systemProxy, isFalse);
         expect(untouched.ipv6, isFalse);
+        expect(untouched.allowBypass, isTrue);
+        expect(untouched.dnsHijacking, isFalse);
+      });
+
+      test('disables VPN systemProxy and ipv6 defaults once', () async {
+        Future<VpnProps> upgrade(int from) async {
+          final store = _FakeMigrationStore(
+            configMap: _createConfigMap()
+              ..['vpnProps'] = {
+                'enable': true,
+                'systemProxy': true,
+                'ipv6': true,
+                'allowBypass': true,
+                'dnsHijacking': false,
+              },
+            version: Migration.currentVersion,
+            upgradeVersion: from,
+          );
+          final config = await Migration(store: store).run();
+          return config.vpnProps;
+        }
+
+        final optimized = await upgrade(11);
+        expect(optimized.systemProxy, isFalse);
+        expect(optimized.ipv6, isFalse);
+        expect(optimized.allowBypass, isTrue);
+        expect(optimized.dnsHijacking, isFalse);
+
+        final untouched = await upgrade(12);
+        expect(untouched.systemProxy, isTrue);
+        expect(untouched.ipv6, isTrue);
         expect(untouched.allowBypass, isTrue);
         expect(untouched.dnsHijacking, isFalse);
       });

@@ -405,8 +405,8 @@ void main() {
     test('default values', () {
       const props = VpnProps();
       expect(props.enable, true);
-      expect(props.systemProxy, true);
-      expect(props.ipv6, true);
+      expect(props.systemProxy, false);
+      expect(props.ipv6, false);
       expect(props.allowBypass, false);
       expect(props.dnsHijacking, true);
       expect(props.accessControlProps.enable, false);
@@ -1292,7 +1292,7 @@ void main() {
       expect(config.currentProfileId, isNull);
       expect(config.appSettingProps.locale, isNull);
       expect(config.appSettingProps.acceptedDisclaimerVersion, 3);
-      expect(config.vpnProps.ipv6, true);
+      expect(config.vpnProps.ipv6, false);
       expect(config.vpnProps.accessControlProps.enable, true);
       expect(
         config.vpnProps.accessControlProps.mode,

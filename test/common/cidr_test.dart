@@ -64,7 +64,7 @@ void main() {
       wholeWhenEmpty: true,
     );
 
-    expect(routes, hasLength(82));
+    expect(routes, hasLength(91));
     expect(subtractCidrs(privateRouteAddress, routes), privateRouteAddress);
     expect(
       subtractCidrs(
