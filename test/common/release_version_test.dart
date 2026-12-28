@@ -163,6 +163,45 @@ void main() {
     });
   });
 
+  group('installedClientVersion', () {
+    test('reports version with build date without duplicating it', () {
+      expect(
+        installedClientVersion(
+          '0.9.5',
+          '2026122802',
+          builtTag: 'ssid-0.9.5-2026122802',
+          builtNumber: '2026122802',
+        ),
+        '0.9.5-2026122802',
+      );
+      expect(
+        installedClientVersion(
+          '0.9.5',
+          '2026123802',
+          builtTag: '',
+          builtNumber: '2026122802',
+        ),
+        '0.9.5-2026122802',
+      );
+      expect(
+        installedClientVersion(
+          '0.9.5',
+          '2026122802',
+          builtTag: '',
+          builtNumber: '',
+        ),
+        '0.9.5-2026122802',
+      );
+    });
+
+    test('falls back to version alone when build number is absent', () {
+      expect(
+        installedClientVersion('0.9.5', '', builtTag: '', builtNumber: ''),
+        '0.9.5',
+      );
+    });
+  });
+
   test('the update card names a prerelease by its tag, as About does', () {
     expect(
       installedVersionName('0.9.4', builtTag: 'v0.9.4-pre.2+1'),

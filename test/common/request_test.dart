@@ -45,6 +45,24 @@ class _HostAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _CaptureAdapter implements HttpClientAdapter {
+  _CaptureAdapter(this.onFetch);
+
+  final ResponseBody Function(RequestOptions options) onFetch;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return onFetch(options);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 class _PathAdapter implements HttpClientAdapter {
   _PathAdapter(this.byPath);
 
@@ -624,6 +642,25 @@ void main() {
       }
     });
   });
+
+  test(
+    'downloads include the FlClash version header with build date',
+    () async {
+      Map<String, dynamic>? seenHeaders;
+      final client = Request()
+        ..clashDio.httpClientAdapter = _CaptureAdapter((options) {
+          seenHeaders = Map<String, dynamic>.from(options.headers);
+          return ResponseBody.fromString('ok', 200);
+        });
+
+      final response = await client.getTextResponseForUrl(
+        'https://example.com/sub.yaml',
+      );
+
+      expect(response.data, 'ok');
+      expect(seenHeaders?[flClashVersionHeader], '0.9.4-2026112401');
+    },
+  );
 
   group('decompressUnlabeled', () {
     final yaml = utf8.encode('proxies: []\n');

@@ -14,12 +14,15 @@ import 'package:fl_clash/state.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' show join;
 
+const flClashVersionHeader = 'X-FlClash-Version';
+
 class Request {
   static const _releasesPerPage = 100;
   static const _releasePages = 5;
 
   late final Dio dio;
-  late final Dio _clashDio;
+  @visibleForTesting
+  late final Dio clashDio;
 
   /// Refuses an untrusted certificate even with the certificate check turned
   /// off, because what it fetches is installed, on Windows as administrator.
@@ -35,8 +38,8 @@ class Request {
 
   Request() {
     dio = Dio(BaseOptions(headers: {'User-Agent': browserUa}));
-    _clashDio = Dio();
-    _clashDio.httpClientAdapter = IOHttpClientAdapter(
+    clashDio = Dio();
+    clashDio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         final client = HttpClient();
         client.findProxy = (Uri uri) {
@@ -66,11 +69,19 @@ class Request {
 
   Future<Response<T>> _download<T>(String url, ResponseType responseType) {
     final target = downloadTarget(url);
+    final info = globalState.packageInfo;
+    final headers = <String, Object>{
+      ...target.headers,
+      flClashVersionHeader: installedClientVersion(
+        info.version,
+        info.buildNumber,
+      ),
+    };
     final cancelToken = CancelToken();
-    return _clashDio
+    return clashDio
         .getUri<T>(
           target.uri,
-          options: Options(responseType: responseType, headers: target.headers),
+          options: Options(responseType: responseType, headers: headers),
           cancelToken: cancelToken,
         )
         .timeout(

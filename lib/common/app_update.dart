@@ -101,6 +101,24 @@ String installedVersionName(
   builtTag: builtTag,
 ).replaceFirst(RegExp('^v'), '');
 
+String installedClientVersion(
+  String packageVersion,
+  String packageBuild, {
+  String builtTag = _builtReleaseTag,
+  String builtNumber = _builtBuildNumber,
+}) {
+  final label = installedVersionName(packageVersion, builtTag: builtTag);
+  final build = installedBuildNumber(packageBuild, builtNumber: builtNumber);
+  if (build == null || build <= 0) {
+    return label;
+  }
+  final suffix = '$build';
+  if (label.endsWith('-$suffix') || label.endsWith('+$suffix')) {
+    return label;
+  }
+  return '$label-$suffix';
+}
+
 Future<bool> openReleasePage(String tag) {
   return launchReleasePage(
     Uri.https('github.com', '/$repository/releases/tag/$tag'),
