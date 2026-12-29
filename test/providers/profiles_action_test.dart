@@ -486,6 +486,74 @@ void main() {
     );
 
     test(
+      'autoUpdateProfiles follows global updateCheckInterval for default profiles and preserves custom durations',
+      () async {
+        final defaultUrl = urlFor('/global-interval.yaml');
+        final customUrl = urlFor('/custom-interval.yaml');
+        responses['/global-interval.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'proxies:\n  - name: JP\n',
+          headers: const {},
+        );
+        responses['/custom-interval.yaml'] = (
+          statusCode: HttpStatus.ok,
+          body: 'proxies:\n  - name: SG\n',
+          headers: const {},
+        );
+        final defaultProfile =
+            Profile.normal(label: 'DefaultInterval', url: defaultUrl).copyWith(
+              lastUpdateDate: DateTime.now().subtract(const Duration(days: 2)),
+            );
+        final customProfile =
+            Profile.normal(label: 'CustomInterval', url: customUrl).copyWith(
+              autoUpdateDuration: const Duration(hours: 6),
+              lastUpdateDate: DateTime.now().subtract(const Duration(hours: 7)),
+            );
+        final scoped = makeContainer(
+          profiles: [defaultProfile, customProfile],
+          currentProfileId: null,
+        );
+        scoped.listen(appSettingProvider, (_, _) {}, fireImmediately: true);
+        scoped
+            .read(appSettingProvider.notifier)
+            .update((state) => state.copyWith(updateCheckInterval: 5));
+
+        await scoped.read(profilesActionProvider.notifier).autoUpdateProfiles();
+
+        final afterDefault = scoped
+            .read(profilesProvider)
+            .getProfile(defaultProfile.id)!;
+        final afterCustom = scoped
+            .read(profilesProvider)
+            .getProfile(customProfile.id)!;
+        expect(afterDefault.lastUpdateDate, defaultProfile.lastUpdateDate);
+        expect(
+          await (await afterCustom.file).readAsString(),
+          'proxies:\n  - name: SG\n',
+        );
+
+        scoped
+            .read(profilesProvider.notifier)
+            .put(
+              afterDefault.copyWith(
+                lastUpdateDate: DateTime.now().subtract(
+                  const Duration(days: 5),
+                ),
+              ),
+            );
+        await scoped.read(profilesActionProvider.notifier).autoUpdateProfiles();
+
+        final refreshedDefault = scoped
+            .read(profilesProvider)
+            .getProfile(defaultProfile.id)!;
+        expect(
+          await (await refreshedDefault.file).readAsString(),
+          'proxies:\n  - name: JP\n',
+        );
+      },
+    );
+
+    test(
       'throws SubscriptionExpiredException on 404 and keeps DioException on 500',
       () async {
         final missingUrl = urlFor('/missing.yaml');

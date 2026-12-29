@@ -37,6 +37,7 @@ class AboutView extends ConsumerWidget {
       tag: LoadingTag.checkUpdate,
     );
     if (result == null) return;
+    unawaited(commonAction.autoCheckZashboardUpdate(force: true));
     unawaited(
       commonAction.checkUpdateResultHandle(data: result.release, isUser: true),
     );

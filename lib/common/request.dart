@@ -285,6 +285,76 @@ class Request {
     return left != null && right != null && left > right;
   }
 
+  Future<String> latestZashboardTag() async {
+    try {
+      final response = await dio.get<dynamic>(
+        'https://api.github.com/repos/$zashboardRepository/releases/latest',
+        options: Options(responseType: ResponseType.json),
+      );
+      final data = response.data;
+      if (data is Map && data['tag_name'] is String) {
+        final tag = (data['tag_name'] as String).trim();
+        if (tag.isNotEmpty) {
+          return tag;
+        }
+      }
+    } on DioException catch (error) {
+      commonPrint.log(
+        'zashboard release API failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    }
+    final response = await dio.get<void>(
+      'https://github.com/$zashboardRepository/releases/latest',
+      options: Options(
+        followRedirects: false,
+        validateStatus: (status) => status != null && status < 400,
+      ),
+    );
+    final location = response.headers.value(HttpHeaders.locationHeader);
+    final segments = Uri.tryParse(location ?? '')?.pathSegments ?? const [];
+    final tagIndex = segments.indexOf('tag') + 1;
+    if (tagIndex == 0 || tagIndex >= segments.length) {
+      throw FormatException('No zashboard release tag in redirect', location);
+    }
+    return segments[tagIndex];
+  }
+
+  Future<Uint8List> downloadZashboardArchive(String tag) async {
+    final direct =
+        'https://github.com/$zashboardRepository/releases/download/$tag/$zashboardAssetName';
+    final urls = [direct, 'https://ghfast.top/$direct'];
+    Exception? lastError;
+    for (final url in urls) {
+      final cancelToken = CancelToken();
+      try {
+        final response = await releaseDio
+            .get<Uint8List>(
+              url,
+              options: Options(responseType: ResponseType.bytes),
+              cancelToken: cancelToken,
+            )
+            .timeout(
+              downloadTimeoutDuration,
+              onTimeout: () {
+                cancelToken.cancel();
+                throw DioException.receiveTimeout(
+                  timeout: downloadTimeoutDuration,
+                  requestOptions: RequestOptions(path: url),
+                );
+              },
+            );
+        final data = response.data;
+        if (data != null && data.isNotEmpty) {
+          return data;
+        }
+      } on Exception catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError ?? const FormatException('Failed to download zashboard');
+  }
+
   Future<String> downloadVerifiedRelease({
     required String tag,
     required String name,

@@ -376,9 +376,9 @@ void main() {
     expect(container.read(appSettingProvider).updateCheckInterval, 1);
     await tester.tap(find.text(l10n.updateCheckInterval));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.daysCount(7)));
+    await tester.tap(find.text(l10n.daysCount(5)));
     await tester.pumpAndSettle();
-    expect(container.read(appSettingProvider).updateCheckInterval, 7);
+    expect(container.read(appSettingProvider).updateCheckInterval, 5);
 
     expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
     await tester.tap(

@@ -79,15 +79,32 @@ class ProfilesAction extends _$ProfilesAction {
     return _core.validateConfigWithData(data);
   }
 
+  Duration effectiveAutoUpdateDuration(
+    Profile profile, {
+    int? globalIntervalDays,
+  }) {
+    final days =
+        globalIntervalDays ?? ref.read(appSettingProvider).updateCheckInterval;
+    if (profile.autoUpdateDuration == defaultUpdateDuration) {
+      return Duration(days: days);
+    }
+    return profile.autoUpdateDuration;
+  }
+
   Future<void> autoUpdateProfiles() async {
     final expiredFailures = <UpdatingMessage>[];
+    final globalIntervalDays = ref.read(appSettingProvider).updateCheckInterval;
     for (final id in [
       for (final profile in ref.read(profilesProvider)) profile.id,
     ]) {
       final profile = ref.read(profilesProvider).getProfile(id);
       if (profile == null || !profile.autoUpdate) continue;
+      final effectiveDuration = effectiveAutoUpdateDuration(
+        profile,
+        globalIntervalDays: globalIntervalDays,
+      );
       final isNotNeedUpdate = profile.lastUpdateDate
-          ?.add(profile.autoUpdateDuration)
+          ?.add(effectiveDuration)
           .isBeforeNow;
       if (isNotNeedUpdate == false || profile.type != ProfileType.url) {
         continue;

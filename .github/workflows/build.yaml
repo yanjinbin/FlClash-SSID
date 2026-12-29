@@ -624,6 +624,12 @@ jobs:
         shell: bash
         run: bash tool/fetch_ca.sh
 
+      - name: Fetch latest Zashboard
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tool/fetch_zashboard.sh
+
       - name: Setup
         shell: bash
         env:

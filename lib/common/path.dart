@@ -79,6 +79,10 @@ class AppPath {
     return directory.path;
   }
 
+  Future<String> get externalUiDirPath async {
+    return join(await homeDirPath, defaultExternalUiPath);
+  }
+
   Future<String> get databasePath async {
     final mHomeDirPath = await homeDirPath;
     return join(mHomeDirPath, 'database.sqlite');

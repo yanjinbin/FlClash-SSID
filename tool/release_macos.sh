@@ -44,11 +44,13 @@ out="$(mktemp -d)"
 cleanup() {
   rm -rf "$out"
   git -C core/Clash.Meta checkout --quiet -- component/ca/ca-certificates.crt
+  git checkout --quiet -- core/assets/zashboard.zip core/assets/zashboard_version.txt
 }
 trap cleanup EXIT
 
 git submodule update --init --recursive
 bash tool/fetch_ca.sh
+bash tool/fetch_zashboard.sh
 flutter pub get
 version="$(sed -n 's/^version: //p' pubspec.yaml)"
 package_tag="v${version//+/-}"

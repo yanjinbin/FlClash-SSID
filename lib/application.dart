@@ -115,6 +115,9 @@ class ApplicationState extends ConsumerState<Application> {
   void _autoUpdateProfilesTask() {
     _autoUpdateProfilesTaskTimer = Timer(const Duration(minutes: 20), () async {
       unawaited(ref.read(commonActionProvider.notifier).autoCheckUpdate());
+      unawaited(
+        ref.read(commonActionProvider.notifier).autoCheckZashboardUpdate(),
+      );
       await ref.read(profilesActionProvider.notifier).autoUpdateProfiles();
       await ref.read(resourcesActionProvider.notifier).autoUpdate();
       await ref.read(mitmModulesActionProvider.notifier).autoUpdate();

@@ -43,6 +43,90 @@ func TestEnsureExternalUIExtractsEmbeddedBundleWhenMissing(t *testing.T) {
 	if !strings.Contains(strings.ToLower(string(body)), "<html") {
 		t.Fatalf("extracted index.html does not look like HTML: %q", string(body))
 	}
+	if got := readExternalUIVersion(filepath.Join(home, defaultExternalUIPath)); got != embeddedExternalUIVersion() {
+		t.Fatalf("version marker = %q, want %q", got, embeddedExternalUIVersion())
+	}
+}
+
+func TestEnsureExternalUIUpgradesOlderVersionedBundle(t *testing.T) {
+	home := withTempHomeDir(t)
+	uiDir := filepath.Join(home, defaultExternalUIPath)
+	if err := os.MkdirAll(uiDir, 0o755); err != nil {
+		t.Fatalf("mkdir ui: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(uiDir, "index.html"), []byte("<!doctype html><html><body>old</body></html>"), 0o644); err != nil {
+		t.Fatalf("write old index.html: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(uiDir, externalUIVersionFile), []byte("v1.0.0\n"), 0o644); err != nil {
+		t.Fatalf("write old version marker: %v", err)
+	}
+
+	ensureExternalUI(&config.Controller{
+		ExternalController: "127.0.0.1:9090",
+		ExternalUI:         defaultExternalUIPath,
+	})
+
+	if got := readExternalUIVersion(uiDir); got != embeddedExternalUIVersion() {
+		t.Fatalf("version marker = %q, want %q", got, embeddedExternalUIVersion())
+	}
+	body, err := os.ReadFile(filepath.Join(uiDir, "index.html"))
+	if err != nil {
+		t.Fatalf("read upgraded index.html: %v", err)
+	}
+	if strings.Contains(string(body), "<body>old</body>") {
+		t.Fatalf("older zashboard bundle was not replaced")
+	}
+}
+
+func TestEnsureExternalUIPreservesNewerRuntimeUpdatedBundle(t *testing.T) {
+	home := withTempHomeDir(t)
+	uiDir := filepath.Join(home, defaultExternalUIPath)
+	if err := os.MkdirAll(uiDir, 0o755); err != nil {
+		t.Fatalf("mkdir ui: %v", err)
+	}
+	const newerIndex = "<!doctype html><html><head><title>zashboard</title></head><body>newer</body></html>"
+	if err := os.WriteFile(filepath.Join(uiDir, "index.html"), []byte(newerIndex), 0o644); err != nil {
+		t.Fatalf("write newer index.html: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(uiDir, externalUIVersionFile), []byte("v99.0.0\n"), 0o644); err != nil {
+		t.Fatalf("write newer version marker: %v", err)
+	}
+
+	ensureExternalUI(&config.Controller{
+		ExternalController: "127.0.0.1:9090",
+		ExternalUI:         defaultExternalUIPath,
+	})
+
+	if got := readExternalUIVersion(uiDir); got != "v99.0.0" {
+		t.Fatalf("version marker = %q, want v99.0.0", got)
+	}
+	body, err := os.ReadFile(filepath.Join(uiDir, "index.html"))
+	if err != nil {
+		t.Fatalf("read index.html: %v", err)
+	}
+	if string(body) != newerIndex {
+		t.Fatalf("newer runtime UI was downgraded: got %q", string(body))
+	}
+}
+
+func TestEnsureExternalUIUpgradesUnversionedLegacyZashboard(t *testing.T) {
+	home := withTempHomeDir(t)
+	uiDir := filepath.Join(home, defaultExternalUIPath)
+	if err := os.MkdirAll(uiDir, 0o755); err != nil {
+		t.Fatalf("mkdir ui: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(uiDir, "index.html"), []byte("<!doctype html><html><head><title>zashboard</title></head><body>legacy</body></html>"), 0o644); err != nil {
+		t.Fatalf("write legacy index.html: %v", err)
+	}
+
+	ensureExternalUI(&config.Controller{
+		ExternalController: "127.0.0.1:9090",
+		ExternalUI:         defaultExternalUIPath,
+	})
+
+	if got := readExternalUIVersion(uiDir); got != embeddedExternalUIVersion() {
+		t.Fatalf("version marker = %q, want %q", got, embeddedExternalUIVersion())
+	}
 }
 
 func TestEnsureExternalUIRepairsDirectoryMissingIndexHTML(t *testing.T) {

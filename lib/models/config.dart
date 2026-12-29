@@ -293,6 +293,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool autoCheckUpdate,
     @Default(defaultUpdateCheckInterval) int updateCheckInterval,
     DateTime? lastUpdateCheck,
+    DateTime? lastZashboardUpdateCheck,
     @Default(false) bool disableUpdateCheck,
     String? skippedUpdateVersion,
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,

@@ -114,7 +114,7 @@ const appIconExtent = 52.0;
 const renderThrottleDuration = Duration(milliseconds: 300);
 const defaultUpdateDuration = Duration(days: 1);
 
-const updateCheckIntervalOptions = [1, 3, 7, 14, 30];
+const updateCheckIntervalOptions = [1, 3, 5, 7, 14, 30];
 
 const defaultUpdateCheckInterval = 1;
 const MMDB = 'GEOIP.metadb';
@@ -146,9 +146,12 @@ const repository = 'yanjinbin/FlClash-SSID';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
+const zashboardRepository = 'yanjinbin/zashboard';
+const zashboardAssetName = 'dist-cdn-fonts.zip';
+const zashboardVersionFileName = '.zashboard-version';
 const defaultExternalUiPath = 'ui';
 const defaultExternalUiUrl =
-    'https://ghfast.top/https://github.com/yanjinbin/zashboard/releases/latest/download/dist-cdn-fonts.zip';
+    'https://ghfast.top/https://github.com/$zashboardRepository/releases/latest/download/$zashboardAssetName';
 
 Future<bool> Function(Uri uri) launchZashboardUrl = launchUrl;
 

@@ -45,6 +45,9 @@ _AppSettingProps _$AppSettingPropsFromJson(
   lastUpdateCheck: json['lastUpdateCheck'] == null
       ? null
       : DateTime.parse(json['lastUpdateCheck'] as String),
+  lastZashboardUpdateCheck: json['lastZashboardUpdateCheck'] == null
+      ? null
+      : DateTime.parse(json['lastZashboardUpdateCheck'] as String),
   disableUpdateCheck: json['disableUpdateCheck'] as bool? ?? false,
   skippedUpdateVersion: json['skippedUpdateVersion'] as String?,
   updateChannel:
@@ -120,6 +123,8 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'autoCheckUpdate': instance.autoCheckUpdate,
       'updateCheckInterval': instance.updateCheckInterval,
       'lastUpdateCheck': instance.lastUpdateCheck?.toIso8601String(),
+      'lastZashboardUpdateCheck': instance.lastZashboardUpdateCheck
+          ?.toIso8601String(),
       'disableUpdateCheck': instance.disableUpdateCheck,
       'skippedUpdateVersion': instance.skippedUpdateVersion,
       'updateChannel': _$UpdateChannelEnumMap[instance.updateChannel]!,

@@ -5,6 +5,7 @@ class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
   bool _isUpdatingTraffic = false;
   bool _isAutoCheckingUpdate = false;
+  bool _isAutoCheckingZashboard = false;
   CancelToken? _updateCancelToken;
 
   @override
@@ -94,7 +95,10 @@ class CommonAction extends _$CommonAction {
   Future<bool> autoCheckUpdate() async {
     final setting = ref.read(appSettingProvider);
     if (!setting.autoCheckUpdate || setting.disableUpdateCheck) return false;
-    if (_isAutoCheckingUpdate || !_isUpdateCheckDue(setting)) return false;
+    if (_isAutoCheckingUpdate ||
+        !_isIntervalDue(setting.lastUpdateCheck, setting.updateCheckInterval)) {
+      return false;
+    }
     _isAutoCheckingUpdate = true;
     try {
       final Map<String, dynamic>? res;
@@ -117,12 +121,52 @@ class CommonAction extends _$CommonAction {
     }
   }
 
-  bool _isUpdateCheckDue(AppSettingProps setting) {
-    final last = setting.lastUpdateCheck;
+  Future<bool> autoCheckZashboardUpdate({bool force = false}) async {
+    if (safeModeBuild) return false;
+    final setting = ref.read(appSettingProvider);
+    if (setting.disableUpdateCheck) return false;
+    if (!force &&
+        (!setting.autoCheckUpdate ||
+            !_isIntervalDue(
+              setting.lastZashboardUpdateCheck,
+              setting.updateCheckInterval,
+            ))) {
+      return false;
+    }
+    if (_isAutoCheckingZashboard) return false;
+    _isAutoCheckingZashboard = true;
+    try {
+      final remoteTag = await request.latestZashboardTag();
+      final uiDir = await appPath.externalUiDirPath;
+      final installedTag = await readInstalledZashboardVersion(uiDir);
+      var updated = false;
+      if (isNewerZashboardVersion(remoteTag, installedTag)) {
+        final archive = await request.downloadZashboardArchive(remoteTag);
+        await extractZashboardArchive(archive, uiDir, version: remoteTag);
+        updated = true;
+        commonPrint.log('zashboard updated to $remoteTag');
+      }
+      ref
+          .read(appSettingProvider.notifier)
+          .update(
+            (state) => state.copyWith(lastZashboardUpdateCheck: DateTime.now()),
+          );
+      return updated;
+    } catch (error) {
+      commonPrint.log(
+        'zashboard update check failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return false;
+    } finally {
+      _isAutoCheckingZashboard = false;
+    }
+  }
+
+  bool _isIntervalDue(DateTime? last, int intervalDays) {
     if (last == null) return true;
     final elapsed = DateTime.now().difference(last);
-    return elapsed.isNegative ||
-        elapsed >= Duration(days: setting.updateCheckInterval);
+    return elapsed.isNegative || elapsed >= Duration(days: intervalDays);
   }
 
   TextSpan _releaseSpan(BuildContext context, String tagName, String? body) {
