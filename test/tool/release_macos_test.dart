@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 const _bundle = 'core/Clash.Meta/component/ca/ca-certificates.crt';
+const _zashboardZip = 'core/assets/zashboard.zip';
+const _zashboardVersion = 'core/assets/zashboard_version.txt';
 
 void main() {
   late Directory repo;
@@ -64,6 +66,8 @@ void main() {
 
     add('pubspec.yaml', 'name: app\nversion: 1.0.0+1\n');
     add(_bundle, '');
+    add(_zashboardZip, 'old-zip');
+    add(_zashboardVersion, 'v1.0.0\n');
     add(
       '.github/workflows/build.yaml',
       "env:\n  FLUTTER_VERSION: '3.50.1'\n  GO_VERSION: '1.27.1'\n",
@@ -73,6 +77,10 @@ void main() {
       File('tool/release_macos.sh').readAsStringSync(),
     );
     script(p.join(repo.path, 'tool/fetch_ca.sh'), 'echo roots > $_bundle');
+    script(
+      p.join(repo.path, 'tool/fetch_zashboard.sh'),
+      'echo new-zip > $_zashboardZip\necho v4.36.1 > $_zashboardVersion',
+    );
     script(
       p.join(repo.path, 'tool/attach_release.sh'),
       r'echo "attach $1" >> "$CALLS"',
@@ -89,7 +97,7 @@ void main() {
     script(p.join(bin.path, 'go'), r'echo "/sdk/$GOTOOLCHAIN"');
     script(
       p.join(bin.path, 'dart'),
-      'echo "\${PATH%%:*} \$(cat $_bundle) \${*:1:6}" >> "\$CALLS"\n'
+      'echo "\${PATH%%:*} \$(cat $_bundle) \$(cat $_zashboardVersion) \${*:1:6}" >> "\$CALLS"\n'
       r'exit "${DART_EXIT:-0}"',
     );
     run('git', ['init', '--quiet', '--initial-branch=main']);
@@ -102,12 +110,15 @@ void main() {
     bin.deleteSync(recursive: true);
   });
 
-  test('builds with the pinned Go and CA bundle, then attaches', () {
+  test('builds with the pinned Go, CA bundle and Zashboard, then attaches', () {
     final result = release();
 
     expect(result.exitCode, 0, reason: '${result.stderr}');
     const build = 'tool/package.dart macos --tag v1.0.0-1 --env stable';
-    expect(calls(), ['/sdk/go1.27.1/bin roots $build', 'attach ssid-1.0.0-1']);
+    expect(calls(), [
+      '/sdk/go1.27.1/bin roots v4.36.1 $build',
+      'attach ssid-1.0.0-1',
+    ]);
     expect(run('git', ['status', '--porcelain']).stdout, isEmpty);
   });
 
