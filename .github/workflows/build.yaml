@@ -859,8 +859,8 @@ jobs:
           dart tool/publish.dart prune "$TAG" --releases releases.json
 
   fork-release:
-    # A push to main releases what it built; a dispatch still needs a tag.
-    if: github.repository != 'chen08209/FlClash' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || (inputs.quick && inputs.release))
+    # Explicit per-need check avoids skipping release when fork-macos-arm64 is cancelled upstream.
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.fork-build.result == 'success' && needs.dart.result == 'success' && needs.plugins.result == 'success' && needs.go.result == 'success' && needs.android.result == 'success' && needs.rust.result == 'success' && needs.windows-helper-test.result == 'success' && github.repository != 'chen08209/FlClash' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || (inputs.quick && inputs.release)) }}
     needs: [version, fork-build, dart, plugins, go, android, rust, windows-helper-test]
     permissions:
       contents: write
