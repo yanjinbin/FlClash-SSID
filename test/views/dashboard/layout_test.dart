@@ -164,18 +164,16 @@ void main() {
     final upload = rectOf(tester, SpeedCard);
     final zashboard = rectOf(tester, ZashboardCard);
     final resetProxyGroups = rectOf(tester, ResetProxyGroupsCard);
-    final allowLan = rectOf(tester, AllowLanCard);
     final intranet = rectOf(tester, IntranetIpCard);
     final profile = rectOf(tester, ProfilesCard);
     final memory = rectOf(tester, MemoryInfo);
-    expect(find.byType(NetworkTakeoverTile), findsNWidgets(2));
+    expect(find.byType(NetworkTakeoverTile), findsOneWidget);
+    expect(find.byType(AllowLanCard), findsNothing);
+    expect(find.byType(SystemProxyCard), findsNothing);
     expect(zashboard.width, closeTo(upload.width, 0.01));
     expect(resetProxyGroups.width, closeTo(upload.width, 0.01));
-    expect(allowLan.width, closeTo(upload.width, 0.01));
     expect(intranet.width, closeTo(upload.width, 0.01));
     expect(profile.width, closeTo(upload.width, 0.01));
-    expect(allowLan.top, intranet.top);
-    expect(intranet.left, closeTo(allowLan.right + 16, 0.01));
     expect(memory.top, greaterThan(intranet.top));
     expect(tester.takeException(), isNull);
 

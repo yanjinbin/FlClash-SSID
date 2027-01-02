@@ -579,12 +579,60 @@ void main() {
         expect(optimized.allowBypass, isTrue);
         expect(optimized.dnsHijacking, isFalse);
 
-        final untouched = await upgrade(12);
+        final untouched = await upgrade(13);
         expect(untouched.systemProxy, isTrue);
         expect(untouched.ipv6, isTrue);
         expect(untouched.allowBypass, isTrue);
         expect(untouched.dnsHijacking, isFalse);
       });
+
+      test(
+        'disables and hides LAN and system proxy on dashboard once',
+        () async {
+          Future<Config> upgrade(int from) async {
+            final configMap = _createConfigMap()
+              ..['networkProps'] = {'systemProxy': true}
+              ..['vpnProps'] = {'enable': true, 'systemProxy': true}
+              ..['patchClashConfig'] = {'allow-lan': true}
+              ..['appSettingProps'] = {
+                'dashboardWidgets': [
+                  DashboardWidget.currentOutbound.name,
+                  DashboardWidget.systemProxy.name,
+                  DashboardWidget.allowLan.name,
+                  DashboardWidget.tun.name,
+                ],
+              };
+            final store = _FakeMigrationStore(
+              configMap: configMap,
+              version: Migration.currentVersion,
+              upgradeVersion: from,
+            );
+            return Migration(store: store).run();
+          }
+
+          final migrated = await upgrade(12);
+          expect(migrated.networkProps.systemProxy, isFalse);
+          expect(migrated.vpnProps.systemProxy, isFalse);
+          expect(migrated.patchClashConfig.allowLan, isFalse);
+          expect(
+            migrated.appSettingProps.dashboardWidgets,
+            isNot(contains(DashboardWidget.systemProxy)),
+          );
+          expect(
+            migrated.appSettingProps.dashboardWidgets,
+            isNot(contains(DashboardWidget.allowLan)),
+          );
+          expect(
+            migrated.appSettingProps.dashboardWidgets,
+            contains(DashboardWidget.tun),
+          );
+
+          final untouched = await upgrade(13);
+          expect(untouched.networkProps.systemProxy, isTrue);
+          expect(untouched.vpnProps.systemProxy, isTrue);
+          expect(untouched.patchClashConfig.allowLan, isTrue);
+        },
+      );
 
       test('a new install only records it', () async {
         final store = _FakeMigrationStore(

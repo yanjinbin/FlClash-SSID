@@ -488,7 +488,9 @@ void main() {
 
     expect(find.byType(DashboardEditor), findsNothing);
     expect(find.byTooltip('Remove Profile'), findsOneWidget);
-    expect(find.byTooltip('Add System proxy'), findsOneWidget);
+    expect(find.byTooltip('Add System proxy'), findsNothing);
+    expect(find.byTooltip('Add Allow LAN'), findsNothing);
+    expect(find.byTooltip('Add Intranet IP'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Remove Profile'));
     await settle(tester);
@@ -499,12 +501,12 @@ void main() {
     ]);
     expect(find.byType(ProfilesCard), findsNothing);
 
-    await tester.ensureVisible(find.byTooltip('Add System proxy'));
-    await tester.tap(find.byTooltip('Add System proxy'));
+    await tester.ensureVisible(find.byTooltip('Add Intranet IP'));
+    await tester.tap(find.byTooltip('Add Intranet IP'));
     await settle(tester);
 
-    expect(saved(), contains(DashboardWidget.systemProxy));
-    expect(find.byType(NetworkTakeoverTile), findsNWidgets(2));
+    expect(saved(), contains(DashboardWidget.intranetIp));
+    expect(find.byType(IntranetIpCard), findsOneWidget);
 
     await tester.tap(find.byTooltip('Done'));
     await tester.pump();
