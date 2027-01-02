@@ -4401,4 +4401,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get updateAndRestart => 'Update & restart';
+
+  @override
+  String get preparingUpdate => 'Preparing update';
+
+  @override
+  String get installingUpdate => 'Updating and restarting...';
 }

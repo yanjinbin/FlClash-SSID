@@ -67,16 +67,6 @@ running() {
   esac
   return 1
 }
-waited=0
-while running; do
-  waited=$((waited + 1))
-  if [ "$waited" -gt "$ticks" ]; then
-    fail 'the app did not exit'
-    reopen
-    exit 1
-  fi
-  sleep 0.1
-done
 for leftover in "$dir/.$name".old.* "$dir/.$name".new.*; do
   [ -e "$leftover" ] && rm -rf "$leftover" 2>/dev/null
 done
@@ -86,6 +76,17 @@ if ! error=$(ditto "$staged" "$new" 2>&1); then
   reopen
   exit 1
 fi
+waited=0
+while running; do
+  waited=$((waited + 1))
+  if [ "$waited" -gt "$ticks" ]; then
+    fail 'the app did not exit'
+    rm -rf "$new"
+    reopen
+    exit 1
+  fi
+  sleep 0.05
+done
 if ! error=$(mv "$app" "$old" 2>&1); then
   fail "$error"
   rm -rf "$new"
@@ -103,8 +104,8 @@ if ! error=$(mv "$new" "$app" 2>&1); then
   reopen
   exit 1
 fi
-rm -rf "$old" 2>/dev/null
 reopen
+rm -rf "$old" 2>/dev/null
 ''';
 
 class MacosAppUpdate {

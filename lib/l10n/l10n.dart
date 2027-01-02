@@ -7718,6 +7718,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @updateAndRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Update & restart'**
+  String get updateAndRestart;
+
+  /// No description provided for @preparingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing update'**
+  String get preparingUpdate;
+
+  /// No description provided for @installingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating and restarting...'**
+  String get installingUpdate;
 }
 
 class _AppLocalizationsDelegate

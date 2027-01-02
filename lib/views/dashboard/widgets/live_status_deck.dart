@@ -843,6 +843,15 @@ class _StatusCard extends ConsumerWidget {
         effects.install,
         (colorScheme.success, colorScheme.onSuccess),
       ),
+      UpdateStatus(download: final UpdateDownload download) => (
+        colorScheme.primaryContainer,
+        _DownloadHero(download: UpdateDownloading(download.tag)),
+        appLocalizations.installingUpdate,
+        releaseLabelOfTag(download.tag),
+        null,
+        null,
+        null,
+      ),
       MitmConsentStatus(:final names) => (
         colorScheme.warningContainer,
         _ConsentHero(names: names),

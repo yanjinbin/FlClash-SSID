@@ -4186,4 +4186,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get updateAndRestart => '更新して再起動';
+
+  @override
+  String get preparingUpdate => 'アップデートを準備中';
+
+  @override
+  String get installingUpdate => '更新して再起動しています…';
 }

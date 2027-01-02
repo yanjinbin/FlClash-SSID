@@ -1267,5 +1267,8 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "updateAndRestart": "Обновить и перезапустить",
+  "preparingUpdate": "Подготовка обновления",
+  "installingUpdate": "Обновление и перезапуск…"
 }

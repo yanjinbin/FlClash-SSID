@@ -249,6 +249,10 @@ class _LiveStatusPill extends StatelessWidget {
           download: UpdateDownloading(:final received, :final total),
         ) =>
           _PillProgressRing(value: total > 0 ? received / total : null),
+        UpdateStatus() => Builder(
+          builder: (context) =>
+              ActivityIndicator(color: IconTheme.of(context).color),
+        ),
         MitmConsentStatus() => const GlyphIcon(AppGlyphs.puzzle, fill: 1),
       },
     );

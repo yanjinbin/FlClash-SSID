@@ -4137,4 +4137,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get updateAndRestart => '更新并重启';
+
+  @override
+  String get preparingUpdate => '正在准备更新';
+
+  @override
+  String get installingUpdate => '正在更新并重启…';
 }

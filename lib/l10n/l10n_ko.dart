@@ -4269,4 +4269,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get updateAndRestart => '업데이트 및 재시작';
+
+  @override
+  String get preparingUpdate => '업데이트 준비 중';
+
+  @override
+  String get installingUpdate => '업데이트 및 재시작 중…';
 }

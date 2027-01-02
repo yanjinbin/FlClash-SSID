@@ -1267,5 +1267,8 @@
   "selectHttpRequestHint": "Sa requête, sa réponse et ses temps s’affichent ici",
   "httpConditionShows": "Requêtes affichées : {count}",
   "httpConditionValuesIn": "{field} dans la liste",
-  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes."
+  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.",
+  "updateAndRestart": "Mettre à jour et redémarrer",
+  "preparingUpdate": "Préparation de la mise à jour",
+  "installingUpdate": "Mise à jour et redémarrage…"
 }

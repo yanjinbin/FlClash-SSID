@@ -66,6 +66,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       profilesProvider.select((state) => state.isNotEmpty),
     );
     final isStart = ref.watch(isStartProvider);
+    final updateDownload = editing
+        ? null
+        : ref.watch(updateDownloadStateProvider);
     final showNotStartedBanner =
         !editing && hasProfile && !isStart && !_ignoredNotStarted;
     final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
@@ -107,6 +110,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     columns: dashboardColumnsOf(room.width),
                     gap: gap,
                     editing: editing,
+                    updateDownload: updateDownload,
                     showNotStartedBanner: showNotStartedBanner,
                     onIgnoreNotStarted: _ignoreNotStarted,
                   )
@@ -115,6 +119,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     platform: platform,
                     gap: gap,
                     editing: editing,
+                    updateDownload: updateDownload,
                     showNotStartedBanner: showNotStartedBanner,
                     onIgnoreNotStarted: _ignoreNotStarted,
                     cardKeyOf: _cardKeyOf,
@@ -139,6 +144,7 @@ class _DesktopDashboard extends ConsumerWidget {
     required this.columns,
     required this.gap,
     required this.editing,
+    required this.updateDownload,
     required this.showNotStartedBanner,
     required this.onIgnoreNotStarted,
   });
@@ -147,6 +153,7 @@ class _DesktopDashboard extends ConsumerWidget {
   final int columns;
   final double gap;
   final bool editing;
+  final UpdateDownload? updateDownload;
   final bool showNotStartedBanner;
   final VoidCallback onIgnoreNotStarted;
 
@@ -373,6 +380,25 @@ class _DesktopDashboard extends ConsumerWidget {
 
         final rowHeights = <double>[];
         final rows = <Widget>[];
+        if (updateDownload case final download?) {
+          final bannerHeight = dashboardUpdateBannerHeight(
+            density,
+            scale,
+            download,
+          );
+          rows.add(
+            SizedBox(
+              height: bannerHeight,
+              child: RepaintBoundary(
+                child: DashboardUpdateBanner(
+                  download: download,
+                  isDesktopPlatform: platform != SupportPlatform.Android,
+                ),
+              ),
+            ),
+          );
+          rowHeights.add(bannerHeight);
+        }
         if (showNotStartedBanner) {
           final bannerHeight = dashboardNotStartedBannerHeight(density, scale);
           rows.add(
@@ -500,6 +526,7 @@ class _MobileDashboard extends ConsumerWidget {
     required this.platform,
     required this.gap,
     required this.editing,
+    required this.updateDownload,
     required this.showNotStartedBanner,
     required this.onIgnoreNotStarted,
     required this.cardKeyOf,
@@ -510,6 +537,7 @@ class _MobileDashboard extends ConsumerWidget {
   final SupportPlatform platform;
   final double gap;
   final bool editing;
+  final UpdateDownload? updateDownload;
   final bool showNotStartedBanner;
   final VoidCallback onIgnoreNotStarted;
   final GlobalKey Function(DashboardWidget widget) cardKeyOf;
@@ -555,6 +583,14 @@ class _MobileDashboard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: gap,
                   children: [
+                    if (updateDownload case final download?)
+                      RepaintBoundary(
+                        child: DashboardUpdateBanner(
+                          download: download,
+                          isDesktopPlatform:
+                              platform != SupportPlatform.Android,
+                        ),
+                      ),
                     if (showNotStartedBanner)
                       RepaintBoundary(
                         child: DashboardNotStartedBanner(

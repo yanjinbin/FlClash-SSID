@@ -114,7 +114,19 @@ class CommonAction extends _$CommonAction {
       ref
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(lastUpdateCheck: DateTime.now()));
-      await checkUpdateResultHandle(data: res);
+      if (res != null) {
+        final tag = res['tag_name'] as String;
+        if (tag != setting.skippedUpdateVersion &&
+            ref.read(updateDownloadStateProvider) == null) {
+          ref
+              .read(updateDownloadStateProvider.notifier)
+              .value = UpdateAvailable(
+            tag,
+            summary: _updateSummary(res['body'] as String?),
+            canSelfUpdate: selfUpdateAsset != null,
+          );
+        }
+      }
       return res != null;
     } finally {
       _isAutoCheckingUpdate = false;
@@ -213,6 +225,19 @@ class CommonAction extends _$CommonAction {
     ];
   }
 
+  String? _updateSummary(String? body) {
+    final version = parseReleaseChangelog(body);
+    if (version != null) {
+      for (final group in version.visibleGroups) {
+        if (group.entries.isNotEmpty) {
+          return group.entries.first.text;
+        }
+      }
+    }
+    final bullets = parseReleaseBody(body);
+    return bullets.isNotEmpty ? bullets.first : null;
+  }
+
   Future<void> checkUpdateResultHandle({
     Map<String, dynamic>? data,
     bool isUser = false,
@@ -239,9 +264,18 @@ class CommonAction extends _$CommonAction {
           unawaited(_downloadUpdate(tag, updateAssetName(tag, asset)));
         }
       } else if (res == false) {
+        if (ref.read(updateDownloadStateProvider) is UpdateAvailable) {
+          ref.read(updateDownloadStateProvider.notifier).value = null;
+        }
         ref
             .read(appSettingProvider.notifier)
             .update((state) => state.copyWith(skippedUpdateVersion: tag));
+      } else if (ref.read(updateDownloadStateProvider) == null) {
+        ref.read(updateDownloadStateProvider.notifier).value = UpdateAvailable(
+          tag,
+          summary: _updateSummary(data['body'] as String?),
+          canSelfUpdate: asset != null,
+        );
       }
     } else if (isUser) {
       unawaited(
@@ -251,6 +285,29 @@ class CommonAction extends _$CommonAction {
         ),
       );
     }
+  }
+
+  void startAvailableUpdate() {
+    final current = ref.read(updateDownloadStateProvider);
+    if (current is! UpdateAvailable) return;
+    final asset = selfUpdateAsset;
+    if (asset == null) {
+      ref.read(updateDownloadStateProvider.notifier).value = null;
+      _openReleasePage(current.tag);
+      return;
+    }
+    unawaited(
+      _downloadUpdate(current.tag, updateAssetName(current.tag, asset)),
+    );
+  }
+
+  void skipAvailableUpdate() {
+    final current = ref.read(updateDownloadStateProvider);
+    if (current is! UpdateAvailable) return;
+    ref.read(updateDownloadStateProvider.notifier).value = null;
+    ref
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(skippedUpdateVersion: current.tag));
   }
 
   void _openReleasePage(String tag) {
@@ -276,7 +333,7 @@ class CommonAction extends _$CommonAction {
 
   Future<void> _downloadUpdate(String tag, String name) async {
     final download = ref.read(updateDownloadStateProvider.notifier);
-    if (download.value != null) return;
+    if (download.value != null && download.value is! UpdateAvailable) return;
     final cancelToken = CancelToken();
     _updateCancelToken = cancelToken;
     download.value = UpdateDownloading(tag);
@@ -286,6 +343,7 @@ class CommonAction extends _$CommonAction {
       await clearUpdateDownloads();
       await Directory(directory).create(recursive: true);
       var shown = 0;
+      var lastTotal = 0;
       final path = await request.downloadVerifiedRelease(
         tag: tag,
         name: name,
@@ -296,6 +354,7 @@ class CommonAction extends _$CommonAction {
           final step = total > 0 ? total / 100 : 1 << 20;
           if (received - shown < step && received != total) return;
           shown = received;
+          lastTotal = total;
           download.value = UpdateDownloading(
             tag,
             received: received,
@@ -303,10 +362,18 @@ class CommonAction extends _$CommonAction {
           );
         },
       );
-      final ready = switch (macosAppUpdate) {
-        final macos? => await macos.stage(path, directory),
-        null => path,
-      };
+      final String ready;
+      if (macosAppUpdate case final macos?) {
+        download.value = UpdateDownloading(
+          tag,
+          received: lastTotal,
+          total: lastTotal,
+          staging: true,
+        );
+        ready = await macos.stage(path, directory);
+      } else {
+        ready = path;
+      }
       if (cancelToken.cancelError case final cancelled?) throw cancelled;
       download.value = UpdateReady(tag, ready);
       dialogs.showBanner(
@@ -354,8 +421,11 @@ class CommonAction extends _$CommonAction {
     final download = ref.read(updateDownloadStateProvider);
     if (download is! UpdateReady) return;
     if (system.isAndroid) {
-      ref.read(updateDownloadStateProvider.notifier).value = null;
+      ref.read(updateDownloadStateProvider.notifier).value = UpdateInstalling(
+        download.tag,
+      );
       final status = await app?.installPackage(download.path);
+      ref.read(updateDownloadStateProvider.notifier).value = null;
       await clearUpdateDownloads();
       if (status != null && packageInstallFailed(status)) {
         await _showUpdateFailure(
@@ -369,14 +439,20 @@ class CommonAction extends _$CommonAction {
       await _installMacosUpdate(macos, download);
       return;
     }
+    ref.read(updateDownloadStateProvider.notifier).value = UpdateInstalling(
+      download.tag,
+    );
     final started = windows?.runas(download.path, windowsUpdateArguments(pid));
     if (started == true) {
       await ref.read(systemActionProvider.notifier).handleExit();
     } else if (started == false) {
+      ref.read(updateDownloadStateProvider.notifier).value = download;
       await _showUpdateFailure(
         download.tag,
         currentAppLocalizations.updateInstallFailed,
       );
+    } else {
+      ref.read(updateDownloadStateProvider.notifier).value = download;
     }
   }
 
@@ -384,14 +460,21 @@ class CommonAction extends _$CommonAction {
     MacosAppUpdate macos,
     UpdateReady download,
   ) async {
+    ref.read(updateDownloadStateProvider.notifier).value = UpdateInstalling(
+      download.tag,
+    );
     try {
       final started = await macos.install(
         staged: download.path,
         tag: download.tag,
         marker: await macosInstallFailurePath,
       );
-      if (!started) return;
+      if (!started) {
+        ref.read(updateDownloadStateProvider.notifier).value = download;
+        return;
+      }
     } catch (error) {
+      ref.read(updateDownloadStateProvider.notifier).value = download;
       commonPrint.log(
         'Update install failed: ${compactError(error)}',
         logLevel: LogLevel.warning,

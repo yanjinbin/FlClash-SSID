@@ -4449,4 +4449,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get updateAndRestart => 'Actualizar y reiniciar';
+
+  @override
+  String get preparingUpdate => 'Preparando actualización';
+
+  @override
+  String get installingUpdate => 'Actualizando y reiniciando…';
 }

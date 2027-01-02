@@ -20,19 +20,37 @@ sealed class UpdateDownload {
   final String tag;
 }
 
+final class UpdateAvailable extends UpdateDownload {
+  const UpdateAvailable(super.tag, {this.summary, this.canSelfUpdate = true});
+
+  final String? summary;
+  final bool canSelfUpdate;
+}
+
 final class UpdateDownloading extends UpdateDownload {
-  const UpdateDownloading(super.tag, {this.received = 0, this.total = 0});
+  const UpdateDownloading(
+    super.tag, {
+    this.received = 0,
+    this.total = 0,
+    this.staging = false,
+  });
 
   final int received;
 
   /// Zero until the server reports a length.
   final int total;
+
+  final bool staging;
 }
 
 final class UpdateReady extends UpdateDownload {
   const UpdateReady(super.tag, this.path);
 
   final String path;
+}
+
+final class UpdateInstalling extends UpdateDownload {
+  const UpdateInstalling(super.tag);
 }
 
 @visibleForTesting
